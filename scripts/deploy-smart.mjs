@@ -22,6 +22,7 @@ const GENERAL_ROOT_FILES = new Set([
   'index.html',
   '404.html',
   'robots.txt',
+  'llms.txt',
   'favicon.ico',
   'favicon.svg',
   'placeholder.jpg',

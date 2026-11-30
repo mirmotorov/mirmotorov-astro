@@ -1,5 +1,11 @@
 Options -Indexes
 
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+</IfModule>
+
 <FilesMatch "(\.env|deploy-secret\.php|booking-secret\.php|\.log$)">
   <IfModule mod_authz_core.c>
     Require all denied
