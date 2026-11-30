@@ -112,13 +112,8 @@ function selectFilesForMode(mode, allFiles) {
       continue;
     }
 
-    // Скрипты API и их секреты синхронизируем по хэшу при необходимости
-    if (
-      rel === 'api/deploy.php' ||
-      rel === 'api/deploy-secret.php' ||
-      rel === 'api/send-booking.php' ||
-      rel === 'api/booking-secret.php'
-    ) {
+    // Скрипты и карты API синхронизируем по хэшу при необходимости
+    if (top === 'api') {
       selected.push({ ...file, force: false });
       continue;
     }
