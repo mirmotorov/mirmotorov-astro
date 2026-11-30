@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { u } from '../utils/urls.ts';
 import vkIcon from '../assets/images/icon/vk.jpg';
 import maxIcon from '../assets/images/icon/max.jpg';
@@ -20,7 +21,7 @@ import maxIcon from '../assets/images/icon/max.jpg';
         </ul>
         <div class="footer__social">
           <a href="https://vk.com/mirmotorovstels" target="_blank" rel="noopener" aria-label="ВКонтакте" class="social social--vk">
-            <img src={vkIcon.src} alt="ВКонтакте" width="40" height="40" />
+            <Image src={vkIcon} alt="ВКонтакте" width={80} height={80} format="webp" quality={85} loading="lazy" />
           </a>
           <a href="https://t.me/Mirmotorov24" target="_blank" rel="noopener" aria-label="Telegram" class="social social--tg">
             <svg viewBox="0 0 48 48" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,7 +36,7 @@ import maxIcon from '../assets/images/icon/max.jpg';
             </svg>
           </a>
           <a href="https://max.ru/u/f9LHodD0cOJwxjTwFjiYGmw-7-IKUHrY51ckflv-5ztQpp_hbzETMyTMJIo" target="_blank" rel="noopener" aria-label="MAX Мессенджер" class="social social--max">
-            <img src={maxIcon.src} alt="MAX Мессенджер" width="40" height="40" />
+            <Image src={maxIcon} alt="MAX Мессенджер" width={80} height={80} format="webp" quality={85} loading="lazy" />
           </a>
         </div>
       </div>
@@ -94,7 +95,7 @@ import maxIcon from '../assets/images/icon/max.jpg';
     --brand-white: #ffffff;
     --brand-dark: #0f1423;
     --brand-border: #222a45;
-    --font-main: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    --font-main: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
   }
   .footer-wrapper { background-color: var(--brand-dark); width: 100%; color: #ccc; font-family: var(--font-main); }
   .footer { max-width: 1400px; margin: 0 auto; padding: 2.2rem 20px 1.2rem; }

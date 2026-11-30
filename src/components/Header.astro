@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import vkIcon from '../assets/images/icon/vk.jpg';
 import maxIcon from '../assets/images/icon/max.jpg';
 import { u } from '../utils/urls.ts';
@@ -30,7 +31,7 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
       </div>
       <div class="header__actions">
         <a href="https://vk.com/mirmotorovstels" class="action-icon action-icon--vk" target="_blank" rel="noopener" title="ВКонтакте" aria-label="ВКонтакте">
-          <img src={vkIcon.src} alt="ВКонтакте" width="40" height="40" />
+          <Image src={vkIcon} alt="ВКонтакте" width={80} height={80} format="webp" quality={85} loading="eager" />
         </a>
         <a href="https://t.me/Mirmotorov24" class="action-icon action-icon--tg" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">
           <svg viewBox="0 0 48 48" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -45,7 +46,7 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
           </svg>
         </a>
         <a href="https://max.ru/u/f9LHodD0cOJwxjTwFjiYGmw-7-IKUHrY51ckflv-5ztQpp_hbzETMyTMJIo" class="action-icon action-icon--max" target="_blank" rel="noopener" title="MAX Мессенджер" aria-label="MAX Мессенджер">
-          <img src={maxIcon.src} alt="MAX Мессенджер" width="40" height="40" />
+          <Image src={maxIcon} alt="MAX Мессенджер" width={80} height={80} format="webp" quality={85} loading="eager" />
         </a>
         <a href={u("/cart")} class="header__cart action-icon" aria-label="Корзина" title="Корзина">
           <svg class="cart-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -87,7 +88,7 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
     --brand-dark-2: #0b0f1c;
     --brand-search: #151b30;
     --brand-border: #222a45;
-    --font-main: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    --font-main: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
   }
   .header-wrapper { background-color: var(--brand-dark); width: 100%; }
   .header { background-color: var(--brand-dark); color: #ccc; font-family: var(--font-main); max-width: 1400px; margin: 0 auto; padding: 0 20px; }

@@ -19,5 +19,8 @@ export default defineConfig({
   // НЕ base: '/' ПО УМОЛЧАНИЮ = без префикса! (УДАЛЕНО старое base: '/mirmotorov-astro/' — это только для GitHub Pages)
   // trailingSlash: ignore — стандарт. На shared-хостинге (reg.ru / beget) работает и /catalog и /catalog/ — 301 сам редиректит.
   trailingSlash: 'ignore',
+  build: {
+    inlineStylesheets: 'always',
+  },
 });
 

@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/inter';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { u } from '../utils/urls.ts';
@@ -25,11 +26,6 @@ const { title, description, heroImage, heroSubtitle } = Astro.props;---
   <meta name="yandex" content="none" />
   <meta name="rambler" content="noindex, nofollow" />
   <meta name="bingbot" content="noindex, nofollow" />
-
-  <!-- ═══════════════ ЕДИНЫЕ ШРИФТЫ: Inter (подключение) ═══════════════ -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <title>{title} — Мир Моторов</title>
   {description && <meta name="description" content={description} />}
@@ -62,7 +58,7 @@ const { title, description, heroImage, heroSubtitle } = Astro.props;---
     --brand-white: #ffffff;
     --brand-dark: #0f1423;
     --brand-dark-2: #0b0f1c;
-    --font-main: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --font-main: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #fafafa; color: #1a2027; font-family: var(--font-main); line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }

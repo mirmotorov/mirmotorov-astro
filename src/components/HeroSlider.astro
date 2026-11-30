@@ -14,18 +14,18 @@ const banners = [
 <div class="slider-container">
   <div class="hero-slider" id="hero-slider">
     {banners.map((banner, index) => (
-      <a href={banner.link} class="slide">
+      <a href={banner.link} class={index === 0 ? 'slide active' : 'slide'} aria-label={`Спецпредложение ${index + 1}`}>
         <Image
           src={banner.src}
-          alt=""
-          width={2100}
-          height={800}
-          fit="contain"
+          alt={`Акции и спецпредложения Мир Моторов — слайд ${index + 1}`}
+          widths={[680, 1280, 1920]}
+          sizes="(max-width: 800px) 95vw, 1360px"
           format="webp"
-          quality={90}
-          loading="eager"
+          quality={82}
+          loading={index === 0 ? 'eager' : 'lazy'}
+          fetchpriority={index === 0 ? 'high' : 'low'}
+          decoding="async"
           class="slide-image"
-          background="#ffffff"
         />
       </a>
     ))}

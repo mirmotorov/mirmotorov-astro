@@ -22,8 +22,13 @@ const certList = Object.values(certImports).map(mod => mod.default);
               <Image
                 src={cert}
                 alt={`Сертификат официального дилера ${idx + 1}`}
+                widths={[280, 560]}
+                sizes="(max-width: 600px) 90vw, 280px"
+                format="webp"
+                quality={82}
                 class="cert-card__img"
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <span class="cert-card__zoom">Открыть сертификат</span>
