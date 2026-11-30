@@ -18,6 +18,7 @@ const MODE_LABELS = {
 };
 
 const GENERAL_ROOT_FILES = new Set([
+  '.htaccess',
   'index.html',
   '404.html',
   'robots.txt',
@@ -110,8 +111,13 @@ function selectFilesForMode(mode, allFiles) {
       continue;
     }
 
-    // Скрипт распаковки и его секрет синхронизируем по хэшу при необходимости
-    if (rel === 'api/deploy.php' || rel === 'api/deploy-secret.php') {
+    // Скрипты API и их секреты синхронизируем по хэшу при необходимости
+    if (
+      rel === 'api/deploy.php' ||
+      rel === 'api/deploy-secret.php' ||
+      rel === 'api/send-booking.php' ||
+      rel === 'api/booking-secret.php'
+    ) {
       selected.push({ ...file, force: false });
       continue;
     }

@@ -400,6 +400,23 @@ const DESCR = 'Оформление заказа в Красноярске. До
   phoneInput?.addEventListener('input', updateSubmitState);
   agreeCheck?.addEventListener('change', updateSubmitState);
 
+  function escHtml(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(u) {
+    const s = String(u || '').trim();
+    if ((s.startsWith('/') && !s.startsWith('//')) || s.startsWith('https://')) {
+      return escHtml(s);
+    }
+    return '/catalog';
+  }
+
   function productUrl(it) {
     if (!it) return '/catalog';
     if (it.url) return it.url;
@@ -435,10 +452,10 @@ const DESCR = 'Оформление заказа в Красноярске. До
 
     // Рендер списка в 1 аккуратную строчку
     const html = items.map((it) => {
-      const url = productUrl(it);
+      const url = safeUrl(productUrl(it));
       const photo = it.photo;
       const imgHtml = photo
-        ? '<img src="' + String(photo).replace(/"/g,'&quot;') + '" alt="" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\\\'no-ph\\\'>Фото<br>скоро</div>\'">'
+        ? '<img src="' + safeUrl(photo) + '" alt="" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\\\'no-ph\\\'>Фото<br>скоро</div>\'">'
         : '<div class="no-ph">Фото<br>скоро</div>';
       const maxQ = Number(it.maxQuantity) || 99;
       const curQ = Number(it.quantity) || 1;
@@ -448,12 +465,12 @@ const DESCR = 'Оформление заказа в Красноярске. До
         ? `<span class="cart-item__stock ${maxQ <= 2 ? 'cart-item__stock--warn' : ''}">Остаток: ${maxQ} шт.</span>`
         : '';
       return `
-        <div class="cart-item" data-id="${String(it.id).replace(/"/g,'&quot;')}">
+        <div class="cart-item" data-id="${escHtml(it.id)}">
           <div class="cart-item__img">${imgHtml}</div>
           <div class="cart-item__info">
-            <h3 class="cart-item__title"><a href="${url}">${it.title || 'Товар'}</a></h3>
+            <h3 class="cart-item__title"><a href="${url}">${escHtml(it.title || 'Товар')}</a></h3>
             <div class="cart-item__meta">
-              ${it.article ? `<span class="cart-item__art">Арт. ${String(it.article).replace(/"/g,'&quot;')}</span>` : ''}
+              ${it.article ? `<span class="cart-item__art">Арт. ${escHtml(it.article)}</span>` : ''}
               ${stockMeta}
             </div>
           </div>

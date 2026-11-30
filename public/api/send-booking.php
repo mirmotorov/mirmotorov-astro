@@ -15,17 +15,15 @@
  *        (НЕ ОТКРЫВАЕТ MAX и НЕ КОПИРУЕТ В БУФЕР — пользователь запретил!)
  */
 
-/* ============ НАСТРОЙКА 1: MAX BOT API (ВСЕ ДАННЫЕ ВСТАВЛЕНЫ!) ============ */
-// Бот: «Мир моторов - заявки»
-// Username бота: @id2464024615_bot (не трогать, это сам бот)
-// ИДЕНТИФИКАЦИЯ ПО ДОКУМЕНТАЦИИ dev.max.ru (debug-кнопка #3 сработала!):
-//   - chat_id менеджера: 531167069 (из URL web.max.ru/531167069)
-//   - СПОСОБ: chat_id передаётся как QUERY-ПАРАМЕТР в URL (?chat_id=...)
-//     и НЕ передаётся внутри JSON body (такой способ у пользователя MAX API принудительно!)
-define('MAX_BOT_TOKEN',   'f9LHodD0cOIpaPWLXs01Hu_3o-A6ErKMHNzTUvca47cbM9gz5xVej9TrRS5vD0ZuvmLcATjqReVsJmp1Kd7Q');
-define('MAX_BOT_CHAT_ID', '531167069');
+/* ============ НАСТРОЙКИ ИЗ ЛОКАЛЬНОГО booking-secret.php ============ */
+$mmSecretPath = __DIR__ . DIRECTORY_SEPARATOR . 'booking-secret.php';
+$mmSecrets = file_exists($mmSecretPath) ? include $mmSecretPath : array();
+if (!is_array($mmSecrets)) $mmSecrets = array();
+
+define('MAX_BOT_TOKEN',   isset($mmSecrets['maxBotToken']) ? $mmSecrets['maxBotToken'] : (getenv('MAX_BOT_TOKEN') ? getenv('MAX_BOT_TOKEN') : ''));
+define('MAX_BOT_CHAT_ID', isset($mmSecrets['maxBotChatId']) ? $mmSecrets['maxBotChatId'] : (getenv('MAX_BOT_CHAT_ID') ? getenv('MAX_BOT_CHAT_ID') : ''));
 define('MAX_BOT_API',     'https://platform-api2.max.ru/messages');
-define('MAX_BOT_ID_MODE', 'chat_id_query');  // РАБОЧИЙ ВАРИАНТ #3: chat_id as query param
+define('MAX_BOT_ID_MODE', 'chat_id_query');
 
 /* ============ НАСТРОЙКА 2: SMTP / MAIL ============ */
 $GLOBALS['SMTP_HOSTS'] = array(
@@ -38,11 +36,11 @@ $GLOBALS['SMTP_HOSTS'] = array(
   array('host'=>'smtp.reg.ru','port'=>25,  'crypto'=>'none', 'label'=>'smtp.reg.ru:25'),
   array('host'=>'smtp.reg.ru','port'=>465, 'crypto'=>'ssl',  'label'=>'smtp.reg.ru:465'),
 );
-define('SMTP_USER',   'booking@aodes-krasnoyarsk.ru');
-define('SMTP_PASS',   'vfr4-bgt5-VFR4');
-define('FROM_EMAIL',  'booking@aodes-krasnoyarsk.ru');
-define('FROM_NAME',   'Сайт Мир Моторов 24');
-define('TO_EMAIL',    'booking@aodes-krasnoyarsk.ru');
+define('SMTP_USER',   isset($mmSecrets['smtpUser']) ? $mmSecrets['smtpUser'] : (getenv('SMTP_USER') ? getenv('SMTP_USER') : ''));
+define('SMTP_PASS',   isset($mmSecrets['smtpPass']) ? $mmSecrets['smtpPass'] : (getenv('SMTP_PASS') ? getenv('SMTP_PASS') : ''));
+define('FROM_EMAIL',  isset($mmSecrets['fromEmail']) ? $mmSecrets['fromEmail'] : 'booking@aodes-krasnoyarsk.ru');
+define('FROM_NAME',   'Сайт Мир Моторов');
+define('TO_EMAIL',    isset($mmSecrets['toEmail']) ? $mmSecrets['toEmail'] : 'booking@aodes-krasnoyarsk.ru');
 define('CC_EMAIL',    '');
 
 /* ============ АВТОР: УБИРАЕМ ВСЁ ЛИШНЕЕ ПЕРЕД JSON + ЛОГИ ============ */
@@ -75,16 +73,44 @@ if (!function_exists('mb_strlen')) {
 if (function_exists('header_remove')) { foreach (headers_list() as $h) { $parts = explode(':', $h, 2); $p0 = mm_get($parts, 0, ''); $k = trim($p0); if (!in_array(strtolower($k), array('set-cookie','content-type'))) { header_remove($k); } } }
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-header('Access-Control-Allow-Origin: *');
+$allowedOrigins = array(
+    'https://aodes-krasnoyarsk.ru',
+    'http://aodes-krasnoyarsk.ru',
+    'https://mirmotorov24.ru',
+    'http://mirmotorov24.ru',
+    'http://127.0.0.1:5173',
+    'http://localhost:5173',
+);
+$reqOrigin = mm_srv('HTTP_ORIGIN', '');
+if ($reqOrigin !== '') {
+    if (in_array($reqOrigin, $allowedOrigins, true)) {
+        header('Access-Control-Allow-Origin: ' . $reqOrigin);
+        header('Vary: Origin');
+    } else {
+        http_response_code(403);
+        echo json_encode(array('ok' => false, 'error' => 'Forbidden origin'));
+        exit;
+    }
+}
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Accept');
 
 /* ============ ЛОГИРОВАНИЕ В api/logs/booking.log ============ */
 $MM_LOG_DIR  = __DIR__ . DIRECTORY_SEPARATOR . 'logs';
 $MM_LOG_FILE = $MM_LOG_DIR . DIRECTORY_SEPARATOR . 'booking.log';
+function mm_ensure_log_dir() {
+    global $MM_LOG_DIR;
+    if (!is_dir($MM_LOG_DIR)) {
+        @mkdir($MM_LOG_DIR, 0755, true);
+    }
+    $ht = $MM_LOG_DIR . DIRECTORY_SEPARATOR . '.htaccess';
+    if (!file_exists($ht)) {
+        @file_put_contents($ht, "Options -Indexes\n<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
+    }
+}
 function mm_log($msg, $extra = null) {
-    global $MM_LOG_DIR, $MM_LOG_FILE;
-    if (!is_dir($MM_LOG_DIR)) { @mkdir($MM_LOG_DIR, 0777, true); @file_put_contents($MM_LOG_DIR . DIRECTORY_SEPARATOR . '.htaccess', "Require all denied\nOptions -Indexes\n"); }
+    global $MM_LOG_FILE;
+    mm_ensure_log_dir();
     $ts = date('[Y-m-d H:i:s]');
     $line = $ts . ' ' . (is_string($msg) ? $msg : print_r($msg, true));
     if ($extra !== null) $line .= ' | ' . print_r($extra, true);
@@ -100,10 +126,59 @@ $REQ_METHOD = mm_srv('REQUEST_METHOD', '');
 if ($REQ_METHOD === 'OPTIONS') { http_response_code(204); exit; }
 if ($REQ_METHOD !== 'POST')    { http_response_code(405); echo json_encode(array('ok'=>false,'error'=>'Only POST')); exit; }
 
+/* ============ АНТИСПАМ: ЛИМИТ ЧАСТОТЫ ЗАПРОСОВ ПО IP ============ */
+function mm_check_rate_limit($ip) {
+    global $MM_LOG_DIR;
+    mm_ensure_log_dir();
+    $rlDir = $MM_LOG_DIR . DIRECTORY_SEPARATOR . 'ratelimit';
+    if (!is_dir($rlDir)) @mkdir($rlDir, 0755, true);
+    $key = md5((string)$ip);
+    $file = $rlDir . DIRECTORY_SEPARATOR . $key . '.json';
+    $now = time();
+    $timestamps = array();
+    if (file_exists($file)) {
+        $rawRl = @file_get_contents($file);
+        $decoded = @json_decode($rawRl, true);
+        if (is_array($decoded)) {
+            foreach ($decoded as $ts) {
+                $ts = (int)$ts;
+                if ($ts > ($now - 3600)) $timestamps[] = $ts;
+            }
+        }
+    }
+    $recent2m = 0;
+    foreach ($timestamps as $ts) {
+        if ($ts > ($now - 120)) $recent2m++;
+    }
+    if ($recent2m >= 6 || count($timestamps) >= 25) {
+        return false;
+    }
+    $timestamps[] = $now;
+    @file_put_contents($file, json_encode($timestamps));
+    return true;
+}
+
+if (!mm_check_rate_limit(mm_srv('REMOTE_ADDR', '0.0.0.0'))) {
+    mm_log('RATE LIMIT EXCEEDED for IP ' . mm_srv('REMOTE_ADDR', '-'));
+    http_response_code(429);
+    echo json_encode(array('ok' => false, 'error' => 'Too many requests, please wait a minute'));
+    exit;
+}
+
 $raw  = file_get_contents('php://input');
+if (strlen($raw) > 65536) {
+    http_response_code(413);
+    echo json_encode(array('ok' => false, 'error' => 'Payload too large'));
+    exit;
+}
 mm_log('POST raw payload length=' . strlen($raw));
 $data = json_decode($raw, true);
 if (!$data || !is_array($data)) { mm_log('BAD JSON (parsing failed)'); http_response_code(400); echo json_encode(array('ok'=>false,'error'=>'Bad JSON body')); exit; }
+if (trim((string)mm_get($data, 'website', '')) !== '' || trim((string)mm_get($data, 'hp', '')) !== '') {
+    mm_log('HONEYPOT TRIGGERED — dropped silently');
+    echo json_encode(array('ok' => true, 'transport' => 'accepted'));
+    exit;
+}
 mm_log('Request data (cleaned):', array(
   'type'         => mm_get($data, 'type', '-'),
   'fioLen'       => strlen(mm_get($data, 'fio', '')),
@@ -367,7 +442,7 @@ function mm_smtp_send($from, $to, $subject, $body, $fromName = '', $cc = '') {
    * ------------------------------------------------------------- */
   if (MAX_BOT_TOKEN && MAX_BOT_CHAT_ID) {
     list($ok, $info) = mm_send_maxbot($body);
-    mm_log('LEVEL-1 MAX Bot API result:', ['ok'=>$ok, 'info'=>$info]);
+    mm_log('LEVEL-1 MAX Bot API result:', array('ok'=>$ok, 'info'=>$info));
     if ($ok) {
       $deliveredBy[] = 'MAX Bot API';
       $hadAnyOK = true;
@@ -397,7 +472,7 @@ function mm_smtp_send($from, $to, $subject, $body, $fromName = '', $cc = '') {
     $lastErr = 'SMTP fallback';
     foreach ($hosts as $cfg) {
       list($ok, $err) = mm_smtp_send_one($cfg, $from, $to, $subject, $body, $fromName, $cc);
-      mm_log('LEVEL-3 SMTP ['.$cfg['label'].'] result:', ['ok'=>$ok, 'err'=>$err]);
+      mm_log('LEVEL-3 SMTP ['.$cfg['label'].'] result:', array('ok'=>$ok, 'err'=>$err));
       if ($ok) {
         $deliveredBy[] = $cfg['label'];
         $hadAnyOK = true;
@@ -433,11 +508,10 @@ if (!$ok) {
   http_response_code(500);
   echo json_encode(array(
     'ok'       => false,
-    'error'    => 'SMTP FAIL: ' . $transportInfo,
+    'error'    => 'Temporary notification delivery error',
     'fallback' => true,
-    'message'  => $body,
   ));
   exit;
 }
 
-echo json_encode(array('ok' => true, 'transport' => $transportInfo));
+echo json_encode(array('ok' => true));

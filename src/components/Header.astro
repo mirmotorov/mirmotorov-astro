@@ -445,6 +445,23 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
       return Number(num).toLocaleString('ru-RU') + ' ₽';
     }
 
+    function escHtml(v: any) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(u: any) {
+      const s = String(u || '').trim();
+      if ((s.startsWith('/') && !s.startsWith('//')) || s.startsWith('https://')) {
+        return escHtml(s);
+      }
+      return '/catalog';
+    }
+
     function handleLiveSearch() {
       const q = (searchInput?.value || '').trim().toLowerCase();
       if (q.length < 2) {
@@ -474,14 +491,14 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
         // Берем до 6 товаров
         const top6 = matches.slice(0, 6);
         dropdownResults!.innerHTML = top6.map(item => `
-          <a href="${item.u}" class="dropdown-item">
+          <a href="${safeUrl(item.u)}" class="dropdown-item">
             ${item.img 
-              ? `<img src="${item.img}" alt="${item.t}" class="dropdown-thumb" loading="lazy" />` 
+              ? `<img src="${safeUrl(item.img)}" alt="${escHtml(item.t)}" class="dropdown-thumb" loading="lazy" />` 
               : `<div class="dropdown-thumb-ph">Фото</div>`
             }
             <div class="dropdown-info">
-              <span class="dropdown-title">${item.t}</span>
-              <span class="dropdown-meta">${item.c}${item.a ? ' • Арт: ' + item.a : ''}</span>
+              <span class="dropdown-title">${escHtml(item.t)}</span>
+              <span class="dropdown-meta">${escHtml(item.c)}${item.a ? ' • Арт: ' + escHtml(item.a) : ''}</span>
             </div>
             <span class="dropdown-price">${formatP(item.p)}</span>
           </a>

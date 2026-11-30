@@ -23,7 +23,7 @@ function copyDir(src, dst) {
     const d = join(dst, name);
     const st = statSync(s);
     if (st.isDirectory()) copyDir(s, d);
-    else { cpSync(s, d, { recursive: false }); console.log('  + copy:', s.replace(ROOT,'').slice(1), '→', d.replace(ROOT,'').slice(1)); }
+    else { cpSync(s, d, { recursive: false }); console.log('  + copy:', s.replace(ROOT, '').slice(1), '→', d.replace(ROOT, '').slice(1)); }
   }
 }
 
@@ -32,15 +32,43 @@ console.log('\n📦 [postbuild] Копирование дополнительн�
 // 1) PHP API
 copyDir(join(PUBLIC, 'api'), join(DIST, 'api'));
 
-// 2) Локальный секрет для deploy.php (из .env, не хранится в Git)
+// 2) Локальные секреты для PHP API (из .env, не хранятся в Git)
 loadEnvFile();
+const phpEscape = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
 const deployToken = process.env.DEPLOY_TOKEN || '';
 if (deployToken) {
   const secretPhpPath = join(DIST, 'api', 'deploy-secret.php');
   mkdirSync(dirname(secretPhpPath), { recursive: true });
-  const escaped = deployToken.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  writeFileSync(secretPhpPath, `<?php\nreturn '${escaped}';\n`, 'utf8');
+  writeFileSync(secretPhpPath, `<?php\nreturn '${phpEscape(deployToken)}';\n`, 'utf8');
   console.log('  + write: dist/api/deploy-secret.php (из .env)');
+}
+
+const bookingSecrets = {
+  maxBotToken: process.env.MAX_BOT_TOKEN || '',
+  maxBotChatId: process.env.MAX_BOT_CHAT_ID || '',
+  smtpUser: process.env.SMTP_USER || '',
+  smtpPass: process.env.SMTP_PASS || '',
+  fromEmail: process.env.BOOKING_FROM_EMAIL || process.env.SMTP_USER || '',
+  toEmail: process.env.BOOKING_TO_EMAIL || process.env.SMTP_USER || '',
+};
+if (bookingSecrets.maxBotToken || bookingSecrets.smtpPass) {
+  const bookingPhpPath = join(DIST, 'api', 'booking-secret.php');
+  mkdirSync(dirname(bookingPhpPath), { recursive: true });
+  const content = [
+    '<?php',
+    'return array(',
+    `  'maxBotToken' => '${phpEscape(bookingSecrets.maxBotToken)}',`,
+    `  'maxBotChatId' => '${phpEscape(bookingSecrets.maxBotChatId)}',`,
+    `  'smtpUser' => '${phpEscape(bookingSecrets.smtpUser)}',`,
+    `  'smtpPass' => '${phpEscape(bookingSecrets.smtpPass)}',`,
+    `  'fromEmail' => '${phpEscape(bookingSecrets.fromEmail)}',`,
+    `  'toEmail' => '${phpEscape(bookingSecrets.toEmail)}',`,
+    ');',
+    '',
+  ].join('\n');
+  writeFileSync(bookingPhpPath, content, 'utf8');
+  console.log('  + write: dist/api/booking-secret.php (из .env)');
 }
 
 console.log('\n✅ [postbuild] Готово!\n');

@@ -32,6 +32,7 @@ scripts/*.txt
 .env.*
 !.env.example
 public/api/deploy-secret.php
+public/api/booking-secret.php
 
 # OS / IDE
 .DS_Store

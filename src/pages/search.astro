@@ -80,6 +80,23 @@ import { u } from '../utils/urls.ts';
     return (str || '').toLowerCase().trim();
   }
 
+  function escHtml(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(u) {
+    const s = String(u || '').trim();
+    if ((s.startsWith('/') && !s.startsWith('//')) || s.startsWith('https://')) {
+      return escHtml(s);
+    }
+    return '/catalog';
+  }
+
   function showLoading(show) {
     if (loadingEl) loadingEl.style.display = show ? 'inline-flex' : 'none';
     if (statusText) statusText.style.display = show ? 'none' : 'inline';
@@ -187,23 +204,23 @@ import { u } from '../utils/urls.ts';
 
     const html = nextBatch.map(item => `
       <div class="search-row-item">
-        <a href="${item.u}" class="item-img-link" title="${item.t}">
+        <a href="${safeUrl(item.u)}" class="item-img-link" title="${escHtml(item.t)}">
           ${item.img 
-            ? `<img src="${item.img}" alt="${item.t}" class="item-img" loading="lazy" />` 
+            ? `<img src="${safeUrl(item.img)}" alt="${escHtml(item.t)}" class="item-img" loading="lazy" />` 
             : `<div class="item-ph">Фото уточняется</div>`
           }
         </a>
         <div class="item-info">
           <div class="item-badges">
-            ${item.c ? `<span class="item-badge item-badge--cat">${item.c}</span>` : ''}
-            ${item.b ? `<span class="item-badge item-badge--brand">${item.b}</span>` : ''}
+            ${item.c ? `<span class="item-badge item-badge--cat">${escHtml(item.c)}</span>` : ''}
+            ${item.b ? `<span class="item-badge item-badge--brand">${escHtml(item.b)}</span>` : ''}
           </div>
           <h3 class="item-title">
-            <a href="${item.u}" class="item-title-link">${item.t}</a>
+            <a href="${safeUrl(item.u)}" class="item-title-link">${escHtml(item.t)}</a>
           </h3>
           <div class="item-meta">
-            ${item.a ? `<span class="meta-tag">Арт. <b>${item.a}</b></span>` : ''}
-            ${item.k ? `<span class="meta-tag">Код: <b>${item.k}</b></span>` : ''}
+            ${item.a ? `<span class="meta-tag">Арт. <b>${escHtml(item.a)}</b></span>` : ''}
+            ${item.k ? `<span class="meta-tag">Код: <b>${escHtml(item.k)}</b></span>` : ''}
           </div>
         </div>
         <div class="item-price-block">
@@ -211,7 +228,7 @@ import { u } from '../utils/urls.ts';
           <span class="item-vat">в т.ч. НДС</span>
         </div>
         <div class="item-actions">
-          <a href="${item.u}" class="item-action-btn">Подробнее</a>
+          <a href="${safeUrl(item.u)}" class="item-action-btn">Подробнее</a>
         </div>
       </div>
     `).join('');
