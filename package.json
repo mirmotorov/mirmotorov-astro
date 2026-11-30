@@ -13,7 +13,11 @@
     "import": "tsx scripts/import-technique.ts",
     "merge-parts": "python scripts/merge_parts.py",
     "deploy": "node scripts/ftp-deploy.mjs",
-    "update-all": "npm run import -- product.csv && python scripts/merge_parts.py && npm run build && node scripts/ftp-deploy.mjs"
+    "deploy:pages": "node scripts/deploy-smart.mjs --mode=pages",
+    "deploy:technique": "node scripts/deploy-smart.mjs --mode=technique",
+    "deploy:parts": "node scripts/deploy-smart.mjs --mode=parts",
+    "deploy:full": "node scripts/deploy-smart.mjs --mode=full",
+    "update-all": "npm run import -- product.csv && python scripts/merge_parts.py && npm run build && node scripts/deploy-smart.mjs --mode=full"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

@@ -6,9 +6,23 @@ set_time_limit(300);
 
 header('Content-Type: application/json; charset=utf-8');
 
+function mm_safe_equals($expected, $actual) {
+    if (function_exists('hash_equals')) {
+        return hash_equals($expected, $actual);
+    }
+    if (strlen($expected) !== strlen($actual)) {
+        return false;
+    }
+    $diff = 0;
+    for ($i = 0; $i < strlen($expected); $i++) {
+        $diff |= ord($expected[$i]) ^ ord($actual[$i]);
+    }
+    return $diff === 0;
+}
+
 $secretFile = __DIR__ . '/deploy-secret.php';
-$SECRET_TOKEN = file_exists($secretFile) ? trim((string)(include $secretFile)) : (getenv('DEPLOY_TOKEN') ?: '');
-if ($SECRET_TOKEN === '' || !isset($_GET['token']) || !hash_equals($SECRET_TOKEN, (string)$_GET['token'])) {
+$SECRET_TOKEN = file_exists($secretFile) ? trim((string)(include $secretFile)) : (getenv('DEPLOY_TOKEN') ? getenv('DEPLOY_TOKEN') : '');
+if ($SECRET_TOKEN === '' || !isset($_GET['token']) || !mm_safe_equals($SECRET_TOKEN, (string)$_GET['token'])) {
     http_response_code(403);
     echo json_encode(['error' => 'Invalid token']);
     exit;
