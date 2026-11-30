@@ -8,8 +8,53 @@ export interface Props {
   description?: string;
   heroImage?: any;   // опционально: картинка hero-баннера
   heroSubtitle?: string;
+  ogImage?: string;
 }
-const { title, description, heroImage, heroSubtitle } = Astro.props;---
+const { title, description, heroImage, heroSubtitle, ogImage } = Astro.props;
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://aodes-krasnoyarsk.ru';
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+const fullTitle = `${title} — Мир Моторов`;
+const metaDescription = description || 'Официальный дилер мототехники, запчастей и экипировки Мир Моторов в Красноярске.';
+const ogImageUrl = ogImage
+  ? (ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteOrigin).toString())
+  : new URL('/placeholder.jpg', siteOrigin).toString();
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['AutoPartsStore', 'MotorcycleDealer'],
+  name: 'Мир Моторов',
+  legalName: 'ООО «Автодом «На Королева»',
+  url: siteOrigin,
+  image: ogImageUrl,
+  telephone: ['+7-391-272-05-55', '+7-967-612-05-55', '+7-967-612-69-00'],
+  email: 'ametist24@bk.ru',
+  address: {
+    '@type': 'PostalAddress',
+    postalCode: '660131',
+    addressLocality: 'Красноярск',
+    streetAddress: 'проспект Металлургов, 2р',
+    addressCountry: 'RU',
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:00',
+      closes: '19:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: 'Saturday',
+      opens: '09:00',
+      closes: '17:00',
+    },
+  ],
+  sameAs: [
+    'https://vk.com/mirmotorovstels',
+    'https://t.me/Mirmotorov24',
+  ],
+};
+---
 <!doctype html>
 <html lang="ru">
 <head>
@@ -18,7 +63,14 @@ const { title, description, heroImage, heroSubtitle } = Astro.props;---
   <link rel="icon" type="image/x-icon" href={u("/favicon.ico")} />
   <link rel="shortcut icon" type="image/x-icon" href={u("/favicon.ico")} />
   <link rel="apple-touch-icon" href={u("/favicon.ico")} />
+  <link rel="canonical" href={canonicalUrl} />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Мир Моторов" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={ogImageUrl} />
 
   <!-- ═══════════════ NOINDEX: ВРЕМЕННО (ТЕСТОВЫЙ САЙТ) ═══════════════ -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, notranslate" />
@@ -27,8 +79,9 @@ const { title, description, heroImage, heroSubtitle } = Astro.props;---
   <meta name="rambler" content="noindex, nofollow" />
   <meta name="bingbot" content="noindex, nofollow" />
 
-  <title>{title} — Мир Моторов</title>
-  {description && <meta name="description" content={description} />}
+  <title>{fullTitle}</title>
+  <meta name="description" content={metaDescription} />
+  <script type="application/ld+json" set:html={JSON.stringify(orgSchema)}></script>
 </head>
 <body>
   <Header />

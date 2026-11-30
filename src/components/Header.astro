@@ -65,7 +65,7 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
       <a href={u("/accessories")} class={`nav__link ${isActive('/accessories') || isActive('/catalog-aksessuary')}`}>Аксессуары</a>
       <a href={u("/service")} class={`nav__link ${isActive('/service')}`}>Сервис и ремонт</a>
       <div class="nav__dropdown">
-        <button class="nav__link">Покупателям</button>
+        <button type="button" class="nav__link" aria-haspopup="true">Покупателям</button>
         <div class="dropdown__content">
           <a href={u("/promos")}>Акции</a>
           <a href={u("/leasing")}>Лизинг для Юридических лиц</a>
@@ -81,8 +81,8 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
 <style>
   /* ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ СТИЛЕЙ: НОВЫЙ КРАСНЫЙ #ED3333 + НОВЫЙ ТЁМНЫЙ #0f1423 ===== */
   :root {
-    --brand-red: #ED3333;
-    --brand-red-hover: #d62a2a;
+    --brand-red: #c81e1e;
+    --brand-red-hover: #b91c1c;
     --brand-white: #ffffff;
     --brand-dark: #0f1423;
     --brand-dark-2: #0b0f1c;

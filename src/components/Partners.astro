@@ -28,7 +28,7 @@ const partners = [
 <section class="partners">
   <div class="partners__container">
     {partners.map((partner) => (
-      <a href={partner.link} class="partner-item" target="_blank" rel="noopener">
+      <div class="partner-item">
         <Image
           src={partner.src}
           alt={partner.alt}
@@ -37,7 +37,7 @@ const partners = [
           fit="fill"        /* ← теперь можно fill, потому что все логотипы ровно 160x90 */
           loading="lazy"
         />
-      </a>
+      </div>
     ))}
   </div>
 </section>

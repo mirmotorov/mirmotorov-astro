@@ -413,9 +413,51 @@ const breadcrumbs = [
   { href: `/catalog/${mainCatSlug}/${product.brandSlug}`, name: product.brand || product.brandSlug },
   { href: null, name: product.title },
 ];
+
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://aodes-krasnoyarsk.ru';
+const firstPhotoUrl = firstPhoto
+  ? (typeof firstPhoto.big === 'string' ? firstPhoto.big : firstPhoto.big.src)
+  : undefined;
+const modelPath = `/catalog/${categorySlug}/${product.brandSlug}/${product.modelSlug}`;
+
+const schemaProduct = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.title,
+  image: firstPhotoUrl ? [`${siteOrigin}${firstPhotoUrl}`] : undefined,
+  description: pageDescription,
+  sku: product.article || product.modelSlug,
+  brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+  offers: {
+    '@type': 'Offer',
+    url: `${siteOrigin}${modelPath}`,
+    priceCurrency: 'RUB',
+    price: price > 0 ? price : undefined,
+    priceValidUntil: '2027-12-31',
+    availability: 'https://schema.org/InStock',
+    itemCondition: 'https://schema.org/NewCondition',
+    seller: {
+      '@type': 'Organization',
+      name: 'Мир Моторов',
+    },
+  },
+};
+
+const schemaBreadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbs.map((b, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: b.name,
+    item: `${siteOrigin}${b.href || modelPath}`,
+  })),
+};
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} ogImage={firstPhotoUrl}>
+  <script type="application/ld+json" set:html={JSON.stringify(schemaProduct)}></script>
+  <script type="application/ld+json" set:html={JSON.stringify(schemaBreadcrumbs)}></script>
   <div class="container container--py">
 
     <nav class="breadcrumb">

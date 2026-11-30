@@ -32,12 +32,14 @@ const photos = Array.isArray(part.photos) && part.photos.length > 0 ? part.photo
 const hasPrice = part.has_price && part.price !== null && part.price > 0;
 const formattedPrice = hasPrice ? Number(part.price).toLocaleString('ru-RU') + ' ₽' : 'По запросу';
 
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://aodes-krasnoyarsk.ru';
+
 // Schema.org микроразметка (Product + Offer) для Яндекса и Google
 const schemaProduct = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: cleanTitle,
-  image: photos.length > 0 ? photos.map((p: string) => `https://mirmotorov24.ru${p}`) : undefined,
+  image: photos.length > 0 ? photos.map((p: string) => `${siteOrigin}${p}`) : undefined,
   description: seoDescr,
   sku: part.article || part.code,
   mpn: part.code,
@@ -47,7 +49,7 @@ const schemaProduct = {
   },
   offers: {
     '@type': 'Offer',
-    url: `https://mirmotorov24.ru/parts/${part.code}`,
+    url: `${siteOrigin}/parts/${part.code}`,
     priceCurrency: 'RUB',
     price: hasPrice ? part.price : undefined,
     priceValidUntil: '2027-12-31',
@@ -55,15 +57,27 @@ const schemaProduct = {
     itemCondition: 'https://schema.org/NewCondition',
     seller: {
       '@type': 'Organization',
-      name: 'Мир Моторов Красноярск',
+      name: 'Мир Моторов',
     },
   },
 };
+
+const schemaBreadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Главная', item: `${siteOrigin}/` },
+    { '@type': 'ListItem', position: 2, name: 'Каталог', item: `${siteOrigin}/catalog` },
+    { '@type': 'ListItem', position: 3, name: part.section === 'Запчасти' ? 'Запчасти' : 'Аксессуары', item: `${siteOrigin}${part.section === 'Запчасти' ? '/parts' : '/accessories'}` },
+    { '@type': 'ListItem', position: 4, name: cleanTitle, item: `${siteOrigin}/parts/${part.code}` },
+  ],
+};
 ---
 
-<Layout title={seoTitle} description={seoDescr}>
+<Layout title={seoTitle} description={seoDescr} ogImage={photos[0]}>
   <!-- Schema.org Microdata JSON-LD -->
   <script type="application/ld+json" set:html={JSON.stringify(schemaProduct)}></script>
+  <script type="application/ld+json" set:html={JSON.stringify(schemaBreadcrumbs)}></script>
 
   <div class="part-page">
     <div class="container container--py">

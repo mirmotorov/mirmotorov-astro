@@ -7,11 +7,43 @@ import Partners from '../components/Partners.astro';
 import Certificates from '../components/Certificates.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 ---
-<Layout title="Главная" description="Мототехника, квадроциклы, снегоходы, лодки, запчасти в Красноярске">
+<Layout title="Главная" description="Официальный дилер квадроциклов и снегоходов AODES, STELS, SEGWAY в Красноярске. Лодки, лодочные моторы, запчасти, экипировка и сервис — Мир Моторов.">
   <HeroSlider />
+  <section class="home-intro">
+    <div class="container">
+      <h1 class="home-intro__title">Официальный дилер квадроциклов и снегоходов AODES, STELS, SEGWAY в Красноярске</h1>
+      <p class="home-intro__sub">Мототехника, лодки и лодочные моторы, оригинальные запчасти, экипировка и сертифицированный сервис с гарантией и доставкой по РФ.</p>
+    </div>
+  </section>
   <CategoryCards />
   <Disclaimer />
   <Partners />
   <Certificates />
   <ContactBlock />
 </Layout>
+
+<style>
+  .home-intro {
+    padding: 1.75rem 0 0.25rem;
+  }
+  .home-intro__title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.35rem, 2.5vw, 2rem);
+    font-weight: 800;
+    color: #0f1423;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+  .home-intro__sub {
+    margin: 0;
+    color: #475569;
+    font-size: 1rem;
+    line-height: 1.5;
+    max-width: 880px;
+  }
+  @media (max-width: 560px) {
+    .home-intro {
+      padding: 1.25rem 0 0.25rem;
+    }
+  }
+</style>
