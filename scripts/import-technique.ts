@@ -108,22 +108,27 @@ function generateSEO(title: string, category: string) {
 }
 function parsePhotos(str: string): string[] {
   if (!str) return [];
-  return str.split(/[;\s]+/).map(s => s.trim()).filter(s => s && s.length > 3).map(s => {
-    if (s.startsWith('http')) {
-      try {
-        const parts = s.split('/');
-        const last = parts[parts.length-1];
-        const decoded = decodeURIComponent(last).replace(/[^a-zA-Z0-9_\-\.А-Яа-я]/g, '');
-        return decoded || s;
-      } catch { return s; }
-    }
-    let clean = s.replace(/\\/g, '/');
-    clean = clean.replace(/^.*public\/images\/product\//i, '');
-    clean = clean.replace(/^.*src\/assets\/images\/product\/(technique\/)?/i, '');
-    clean = clean.replace(/^\/?images\/product\//i, '');
-    clean = clean.replace(/^\/?technique\//i, '');
-    return clean;
-  });
+  // Разделяем только по точке с запятой и переводам строк, НЕ по пробелам внутри имен файлов!
+  return str.split(/[;\r\n]+/)
+    .map(s => s.trim())
+    .filter(s => s && s.length > 3 && !s.endsWith('/') && !s.endsWith('\\'))
+    .map(s => {
+      if (s.startsWith('http')) {
+        try {
+          const parts = s.split('/');
+          const last = parts[parts.length-1];
+          const decoded = decodeURIComponent(last).replace(/[^a-zA-Z0-9_\-\.А-Яа-я\s]/g, '');
+          return decoded || s;
+        } catch { return s; }
+      }
+      let clean = s.replace(/\\/g, '/');
+      clean = clean.replace(/^.*public\/images\/product\//i, '');
+      clean = clean.replace(/^.*src\/assets\/images\/product\/(technique\/)?/i, '');
+      clean = clean.replace(/^\/?images\/product\//i, '');
+      clean = clean.replace(/^\/?technique\//i, '');
+      return clean.trim();
+    })
+    .filter(s => s && s.includes('.'));
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -145,7 +150,15 @@ const COLUMN_ALIASES: Record<string, string> = {
   'seo_title_':'seo_title','seo_descr':'seo_description','seo_description':'seo_description',
   'external_id':'article','sku':'article',
   'related_products':'relatedTags','related':'relatedTags','related_tags':'relatedTags',
-  'full text':'full_text','long_description':'full_text',
+  // Русские названия колонок для удобства работы в Excel
+  'краткое_описание':'description','краткоеописание':'description','описание':'description',
+  'подробное_описание':'text','подробноеописание':'text','о_товаре':'text','отоваре':'text','текст':'text',
+  'название':'title','наименование':'title','модель':'modelSlug',
+  'бренд':'brand','марка':'brand',
+  'цена':'price','старая_цена':'oldPrice','стараяцена':'oldPrice',
+  'количество':'quantity','остаток':'quantity',
+  'фото':'photo','фотографии':'photo','картинки':'photo',
+  'артикул':'article',
 };
 function normalizeColumn(rawKey: string): string {
   let k = rawKey.replace(/\u00a0/g, ' ').trim();
@@ -254,16 +267,27 @@ async function importCSV(fileName: string) {
       const cn = CHAR_NAME_MAP[k];
       if (cn && !characteristics[cn]) characteristics[cn] = String(v);
     };
+    const SYSTEM_KEYS = new Set([
+      'category','title','brand','brandslug','modelslug','price','oldprice',
+      'quantity','photo','description','text','full_text','seo_title','seo_description',
+      'article','relatedtags',
+    ]);
     for (const [key, val] of Object.entries(row)) {
       if (val===undefined||val===null||String(val).trim()==='') continue;
-      const kStr = String(key);
+      const kStr = String(key).trim();
+      const kNorm = normalizeColumn(kStr);
+      if (SYSTEM_KEYS.has(kNorm.toLowerCase())) continue;
+      if (STD_CHAR_FIELDS.includes(kNorm)) continue;
+
       if (kStr.startsWith('Characteristics:')) {
         const cn = kStr.replace('Characteristics:','').trim();
         if (cn) characteristics[cn] = String(val).trim();
-      }
-      if (kStr.startsWith('char_')) {
+      } else if (kStr.startsWith('char_')) {
         const cn = kStr.replace(/^char[_\s-]+/, '').trim();
         if (cn) characteristics[cn] = String(val).trim();
+      } else {
+        // Любой произвольный столбец из Excel
+        characteristics[kStr] = String(val).trim();
       }
     }
     for (const f of STD_CHAR_FIELDS) {

@@ -5,7 +5,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-900-wt",
-    "price": 1390000,
+    "price": 1540000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-SNOWCROSS-900-1.jpg"
@@ -74,7 +74,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-900-swt",
-    "price": 1450000,
+    "price": 1595000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-SNOWCROSS-900.jpg"
@@ -143,7 +143,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-900-lts-wt",
-    "price": 1380000,
+    "price": 1530000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-SNOWCROSS-900-LTS.jpg"
@@ -212,10 +212,11 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-900-lts-swt",
-    "price": 1440000,
+    "price": 1585000,
     "quantity": 0,
     "photo": [
-      "snegohody-aodes/AODES-SNOWCROSS-900-LTS-1"
+      "snegohody-aodes/AODES-SNOWCROSS-900-LTS.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS-900-LTS-1.jpg"
     ],
     "description": "82 л.с.,, гусеница 3923*508",
     "text": "Абсолютная новинка сезона 2026 снегоход SNOWCROSS 900 SWT.\nSNOWCROSS 900 LTS SWT — утилитарный снегоход с телескопической подвеской, суперширокой гусеницей и атмосферным рядным двигателем, созданный для уверенного передвижения по сложному пересеченному рельефу.\n\nАтмосферный трехцилиндровый двигатель объемом 899 см³ мощностью 90 л.с., телескопическая подвеска, супер широкая гусеница 609 мм, задняя подвеска EasyRide с подпружиненной кареткой и трансмиссия с пониженной передачей обеспечивают уверенное движение по глубокому снегу и сложному рельефу.\n\nМодель создана для дальних маршрутов, охоты, рыбалки и работы вдали от населенных пунктов. Телескопическая подвеска помогает уверенно преодолевать препятствия, а увеличенная площадь контакта гусеницы со снегом повышает проходимость на рыхлых покрытиях.\n\nЭтот снегоход создан для тех, кто выбирает свободу передвижения без ограничений.",
@@ -281,7 +282,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-900-turbo-wt",
-    "price": 1590000,
+    "price": 1760000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-SNOWCROSS-900-1.jpg"
@@ -350,7 +351,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-900-turbo-swt",
-    "price": 1640000,
+    "price": 1795000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-SNOWCROSS-900.jpg"
@@ -419,17 +420,13 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-800-wt",
-    "price": 950000,
+    "price": 1090000,
     "quantity": 0,
     "photo": [
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-1.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-2.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-3.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-4.jpg"
+      "snegohody-aodes/AODES-SNOWCROSS- desert-1.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-2.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-3.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-4.jpg"
     ],
     "description": "60 л.с., 800 куб. см.,, гусеница 3923*508",
     "text": "Абсолютная новинка сезона 2026 снегоход SNOWCROSS 800 WT.\nSNOWCROSS 800 WT — доступный утилитарно-туристический снегоход для ежедневной эксплуатации, путешествий и работы по хозяйству. Простая и проверенная конструкция делает его отличным выбором для тех, кто ценит практичность и уверенность в технике.\n\nПроверенный V-образный двухцилиндровый двигатель объемом 800 см³ мощностью 60 л.с., рычажная передняя подвеска, широкая гусеница 508 мм и современное оснащение обеспечивают комфортную эксплуатацию в любых зимних условиях.\n\nМодель легко справляется с перевозкой снаряжения, поездками на охоту и рыбалку, а также ежедневными маршрутами по заснеженной местности. Продуманная эргономика и высокий уровень комфорта позволяют проводить за рулем много часов без усталости.",
@@ -495,17 +492,13 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-800-swt",
-    "price": 995000,
+    "price": 1150000,
     "quantity": 0,
     "photo": [
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-1.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-2.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-3.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-4.jpg"
+      "snegohody-aodes/AODES-SNOWCROSS- desert-1.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-2.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-3.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-4.jpg"
     ],
     "description": "60 л.с., 800 куб. см.,, гусеница 3923*600",
     "text": "Абсолютная новинка сезона 2026 снегоход SNOWCROSS 800 WT.\nSNOWCROSS 800 SWT SC — утилитарно-туристический снегоход с суперширокой гусеницей для далеких путешествий и работ по хозяйству. Доступный снегоход с проверенной конструкцией и комфортной эргономикой.\n\nПроверенный V-образный двухцилиндровый двигатель объемом 800 см³ мощностью 60 л.с., рычажная передняя подвеска и суперширокая гусеница шириной 609 мм обеспечивают отличную проходимость и стабильность на рыхлом снегу.\n\nМодель уверенно чувствует себя на целине, помогает перевозить необходимое снаряжение и сохраняет комфорт даже в самых продолжительных поездках. Благодаря сбалансированной конструкции снегоход остается удобным и предсказуемым в управлении.",
@@ -571,7 +564,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-800-lts-swt",
-    "price": 995000,
+    "price": 1150000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-Siberiacross-red-1.jpg",
@@ -643,7 +636,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "siberiacross-1000-swt",
-    "price": 995000,
+    "price": 1180000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-Siberiacross-red-1.jpg",
@@ -715,7 +708,7 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "siberiacross-1000-wt",
-    "price": 995000,
+    "price": 1180000,
     "quantity": 0,
     "photo": [
       "snegohody-aodes/AODES-Siberiacross-red-1.jpg",
@@ -787,17 +780,13 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-1000-swt",
-    "price": 995000,
+    "price": 1180000,
     "quantity": 0,
     "photo": [
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-1.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-2.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-3.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-4.jpg"
+      "snegohody-aodes/AODES-SNOWCROSS- desert-1.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-2.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-3.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-4.jpg"
     ],
     "description": "87 л.с.,, гусеница 3923*600",
     "text": "AODES SNOWCROSS — это утилитарно-туристические снегоходы на рычажной подвеске с богатым оснащением для комфортных путешествий и работы по хозяйству!\n\nV-образный двигатель 1000 см³ мощностью 87 л.с., гусеница 508 мм, передняя подвеска А-образные рычаги, трансмиссия с пониженной передачей, LCD приборная панель 10,25 дюйма.\n\nЭта модель точно придется по душе любителям комфортных снегоходных поездок на рыбалку, охоту или просто в туристических целях, за счет использования в конструкции снегохода проверенных временем эргономичных решений, топовых технологий именитых производителей и брендов.\n\nСнегоход сочетает в себе уже так знакомый многим райдерам комфорт, мощность и высокую проходимость в глубоком снегу и на укатанных трассах.\n\nШирокая гусеница, мощный двигатель, эффективная подвеска — все то, что нужно для передвижения на снегоходе с пассажиром или в утилитарно-хозяйственных целях, например, для буксировки саней-волокуш.",
@@ -863,17 +852,13 @@
     "brand": "AODES",
     "brandSlug": "snegohody-aodes",
     "modelSlug": "snowcross-1000-wt",
-    "price": 995000,
+    "price": 1180000,
     "quantity": 0,
     "photo": [
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-1.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-2.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-3.jpg",
-      "snegohody-aodes/AODES-SNOWCROSS-",
-      "desert-4.jpg"
+      "snegohody-aodes/AODES-SNOWCROSS- desert-1.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-2.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-3.jpg",
+      "snegohody-aodes/AODES-SNOWCROSS- desert-4.jpg"
     ],
     "description": "87 л.с.,, гусеница 3923*508",
     "text": "AODES SNOWCROSS — это утилитарно-туристические снегоходы на рычажной подвеске с богатым оснащением для комфортных путешествий и работы по хозяйству!\n\nV-образный двигатель 1000 см³ мощностью 87 л.с., гусеница 508 мм, передняя подвеска А-образные рычаги, трансмиссия с пониженной передачей, LCD приборная панель 10,25 дюйма.\n\nЭта модель точно придется по душе любителям комфортных снегоходных поездок на рыбалку, охоту или просто в туристических целях, за счет использования в конструкции снегохода проверенных временем эргономичных решений, топовых технологий именитых производителей и брендов.\n\nСнегоход сочетает в себе уже так знакомый многим райдерам комфорт, мощность и высокую проходимость в глубоком снегу и на укатанных трассах.\n\nШирокая гусеница, мощный двигатель, эффективная подвеска — все то, что нужно для передвижения на снегоходе с пассажиром или в утилитарно-хозяйственных целях, например, для буксировки саней-волокуш.",
@@ -939,7 +924,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "capitan-s200l",
-    "price": 305000,
+    "price": 369000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/stels-s150-captain-blue.jpg",
@@ -1052,7 +1037,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "stavr-600-lux",
-    "price": 690000,
+    "price": 739000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/stels-stavr-600-lux.jpg",
@@ -1125,7 +1110,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "stave-600-swt",
-    "price": 750000,
+    "price": 809000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/stels-stavr-600-lux.jpg",
@@ -1198,7 +1183,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "viking-600-lux",
-    "price": 765000,
+    "price": 809000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/viking-stels-600-2.0-black.jpg",
@@ -1272,7 +1257,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "viking-800-lux",
-    "price": 900000,
+    "price": 939000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/viking-stels-800-2.0-yellow.jpg",
@@ -1419,7 +1404,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "ataman-800",
-    "price": 1050000,
+    "price": 890000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/stels-ataman-800.jpg",
@@ -1492,7 +1477,7 @@
     "brand": "STELS",
     "brandSlug": "snegohody-stels",
     "modelSlug": "vityaz-800",
-    "price": 990000,
+    "price": 999000,
     "quantity": 0,
     "photo": [
       "snegohody-stels/stels-vityaz.jpg"

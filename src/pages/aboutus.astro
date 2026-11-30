@@ -1,6 +1,337 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+
+const seoTitle = 'О компании «Мир Моторов» — официальный дилер мототехники в Красноярске';
+const seoDescr = 'Официальный дилер квадроциклов и снегоходов AODES, STELS, SEGWAY, лодочных моторов GLADIATOR, SEA-PRO, Parsun в Красноярске. Продажа, сервис, гарантия и реквизиты компании.';
 ---
-<Layout title="О нас">
-  <h1>О нас</h1>
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="about-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <span>О нас</span>
+      </nav>
+
+      <!-- Заголовок страницы -->
+      <header class="about-header">
+        <h1 class="page-title">О компании «Мир моторов»</h1>
+      </header>
+
+      <!-- Основной текст о компании -->
+      <section class="about-card">
+        <div class="about-text-content">
+          <p class="lead-text">
+            Мы являемся официальными дилерами квадроциклов и снегоходов <strong>AODES</strong> в Красноярске, квадроциклов и снегоходов <strong>STELS</strong>, квадроциклов <strong>SEGWAY</strong>, а также официальными дилерами лодочных моторов <strong>GLADIATOR</strong>, <strong>SEA-PRO</strong>, <strong>GOLFSTREAM / PARSUN</strong> и лодок <strong>GLADIATOR</strong>.
+          </p>
+          <p>
+            В нашем салоне настоящим и будущим владельцам техники мы можем предложить большой выбор квадроциклов, снегоходов, лодочных моторов и лодок, аксессуаров, запчастей, а также качественное сервисное обслуживание.
+          </p>
+          <p>
+            Сотрудники нашего центра — люди, искренне увлеченные активным образом жизни. И все в той или иной степени имеют практический опыт эксплуатации наших лодочных моторов, лодок, квадроциклов и снегоходов. Они с радостью поделятся с вами личным опытом и различными нюансами эксплуатации техники.
+          </p>
+          <p class="highlight-quote">
+            В нашем салоне вы не просто приобретаете технику, вы становитесь обладателем активного образа жизни, времени, проведенного с семьей, друзьями и товарищами за любимым делом, возможности с удовольствием путешествовать, заниматься охотой, рыбалкой, и воспоминаний о прекрасно проведенном времени.
+          </p>
+        </div>
+      </section>
+
+      <!-- Галерея салона и сервиса (зарезервированные слоты под фото) -->
+      <section class="gallery-section">
+        <h2 class="section-title">Фотографии салона и сервисного центра</h2>
+        <div class="gallery-grid">
+          <div class="gallery-item-placeholder">
+            <span class="placeholder-title">Шоурум техники</span>
+            <span class="placeholder-subtitle">Экспозиция квадроциклов и снегоходов</span>
+          </div>
+          <div class="gallery-item-placeholder">
+            <span class="placeholder-title">Сервисная зона</span>
+            <span class="placeholder-subtitle">Посты технического обслуживания и ремонта</span>
+          </div>
+          <div class="gallery-item-placeholder">
+            <span class="placeholder-title">Водномоторный отдел</span>
+            <span class="placeholder-subtitle">Лодочные моторы и лодки в наличии</span>
+          </div>
+          <div class="gallery-item-placeholder">
+            <span class="placeholder-title">Отдел запчастей и экипировки</span>
+            <span class="placeholder-subtitle">Оригинальные детали и аксессуары</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Официальные реквизиты компании -->
+      <section class="requisites-section">
+        <h2 class="section-title">Реквизиты организации</h2>
+        <div class="requisites-card">
+          <div class="req-grid">
+            <div class="req-row">
+              <span class="req-label">Полное наименование:</span>
+              <span class="req-value">Общество с ограниченной ответственностью «Автодом «На Королева»</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Сокращенное наименование:</span>
+              <span class="req-value">ООО «Автодом «На Королева»</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">ИНН / КПП:</span>
+              <span class="req-value">2464024615 / 246401001</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">ОГРН:</span>
+              <span class="req-value">1022402302592 (дата регистрации 22.05.2000)</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Код ОКПО:</span>
+              <span class="req-value">44598530</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Код ОКВЭД:</span>
+              <span class="req-value">45.40.2 (Торговля розничная мотоциклами, их деталями и принадлежностями)</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Юридический адрес:</span>
+              <span class="req-value">660064, Россия, Красноярский край, г. Красноярск, ул. Академика Вавилова, д. 1, корпус «Г», пом. 2</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Фактический адрес салона:</span>
+              <span class="req-value">660131, Россия, Красноярский край, г. Красноярск, проспект Металлургов, 2р</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Руководитель:</span>
+              <span class="req-value">Директор Козачук Владимир Сергеевич</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Банк:</span>
+              <span class="req-value">Филиал «Центральный» Банка ВТБ (ПАО) в г. Москве</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">БИК:</span>
+              <span class="req-value">044525411</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Корреспондентский счет:</span>
+              <span class="req-value">30101810145250000411</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Расчетный счет:</span>
+              <span class="req-value">40702810020460000406</span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Телефоны:</span>
+              <span class="req-value">
+                <a href="tel:+79676120555">+7 (967) 612-05-55</a>, 
+                <a href="tel:+79676126900">+7 (967) 612-69-00</a>, 
+                <a href="tel:+73912720555">+7 (391) 272-05-55</a>
+              </span>
+            </div>
+            <div class="req-row">
+              <span class="req-label">Электронная почта:</span>
+              <span class="req-value">
+                <a href="mailto:ametist24@bk.ru">ametist24@bk.ru</a>, 
+                <a href="mailto:sales@yamaha24.ru">sales@yamaha24.ru</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  :root {
+    --mm-blue: #0f1423;
+    --mm-red: #ED3333;
+    --mm-red-hover: #d62a2a;
+    --mm-white: #ffffff;
+    --mm-border: #e2e8f0;
+    --font-main: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  .about-page {
+    font-family: var(--font-main);
+    color: #1e293b;
+    background: #fdfdfd;
+    padding-bottom: 3.5rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .container--py {
+    padding-top: 1.5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  .breadcrumb a {
+    color: #64748b;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--mm-red);
+  }
+  .breadcrumb span {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .about-header {
+    margin-bottom: 2rem;
+  }
+  .page-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  /* Карточка с описанием */
+  .about-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 2.25rem 2.5rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+  }
+  .about-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .about-text-content p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #334155;
+    margin: 0;
+  }
+  .lead-text {
+    font-size: 1.15rem !important;
+    font-weight: 600;
+    color: var(--mm-blue) !important;
+  }
+  .highlight-quote {
+    background: #f8fafc;
+    border-left: 4px solid var(--mm-red);
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 1.05rem !important;
+    font-weight: 600;
+    color: #0f172a !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Секция галереи */
+  .gallery-section {
+    margin-bottom: 3rem;
+  }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 1.25rem;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .gallery-item-placeholder {
+    background: #ffffff;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .gallery-item-placeholder:hover {
+    border-color: var(--mm-blue);
+    background-color: #f8fafc;
+  }
+  .placeholder-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mm-blue);
+    margin-bottom: 0.35rem;
+  }
+  .placeholder-subtitle {
+    font-size: 0.88rem;
+    color: #64748b;
+  }
+
+  /* Реквизиты */
+  .requisites-section {
+    margin-bottom: 2rem;
+  }
+  .requisites-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 2rem 2.25rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+  }
+  .req-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .req-row {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .req-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .req-label {
+    font-weight: 700;
+    color: #64748b;
+    font-size: 0.95rem;
+  }
+  .req-value {
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  .req-value a {
+    color: var(--mm-blue);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .req-value a:hover {
+    color: var(--mm-red);
+    text-decoration: underline;
+  }
+
+  /* Адаптив */
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 1.75rem;
+    }
+    .about-card, .requisites-card {
+      padding: 1.4rem 1.2rem;
+    }
+    .req-row {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+  }
+</style>

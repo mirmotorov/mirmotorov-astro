@@ -1,6 +1,417 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+
+const seoTitle = 'Лизинг мототехники для юридических лиц и ИП — Мир Моторов Красноярск';
+const seoDescr = 'Продажа квадроциклов, снегоходов, багги и мотовездеходов в лизинг для юридических лиц и ИП в Красноярске. Аккредитация в Европлан, Альфа-Лизинг, Газпромбанк Лизинг, РЕСО-Лизинг, Каркаде.';
 ---
-<Layout title="Лизинг для юридических лиц">
-  <h1>Лизинг для юридических лиц</h1>
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="leasing-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <span>Лизинг для юридических лиц</span>
+      </nav>
+
+      <!-- Заголовок страницы -->
+      <header class="leasing-header">
+        <h1 class="page-title">Лизинг техники для юридических лиц</h1>
+      </header>
+
+      <!-- Вводный блок -->
+      <section class="leasing-intro-card">
+        <div class="intro-content">
+          <p class="lead-text">
+            Мы можем предложить нашим клиентам приобрести квадроциклы, снегоходы, багги и мотовездеходы в лизинг.
+          </p>
+          <p>
+            Мы работаем с крупными и популярными лизинговыми компаниями, уже имеем аккредитацию у них и успешно проходили все проверки: <strong>Европлан</strong>, <strong>Альфа-Лизинг</strong>, <strong>Газпромбанк Лизинг</strong>, <strong>РЕСО-Лизинг</strong>, <strong>Каркаде</strong> и многими другими.
+          </p>
+          <p>
+            Также вы можете выбрать свою лизинговую компанию, с которой у вас уже есть история успешного сотрудничества — мы оперативно подготовим и отправим им все требуемые коммерческие предложения и спецификации для заключения сделки.
+          </p>
+        </div>
+      </section>
+
+      <!-- Примеры расчётов (2 блока) -->
+      <section class="calc-examples-section">
+        <h2 class="section-title">Примеры расчёта лизинга</h2>
+        <div class="calc-grid">
+          <!-- Пример 1: Снегоход -->
+          <div class="calc-card">
+            <div class="calc-card__badge">Пример расчёта #1</div>
+            <h3 class="calc-card__title">Снегоход в лизинг</h3>
+            <p class="calc-card__desc">
+              Расчет ежемесячных платежей, аванса и срока финансирования на утилитарный или туристический снегоход.
+            </p>
+            <div class="calc-card__preview-placeholder">
+              <span class="preview-text">График платежей и структура сделки</span>
+              <span class="preview-subtext">(Изображение формируется)</span>
+            </div>
+            <div class="calc-card__actions">
+              <a href="#" class="btn-pdf-download" onclick="alert('Файл расчета подготавливается менеджером. Свяжитесь с нами для получения индивидуального КП.'); return false;">
+                Скачать пример расчёта (PDF)
+              </a>
+            </div>
+          </div>
+
+          <!-- Пример 2: Квадроцикл -->
+          <div class="calc-card">
+            <div class="calc-card__badge">Пример расчёта #2</div>
+            <h3 class="calc-card__title">Квадроцикл в лизинг</h3>
+            <p class="calc-card__desc">
+              Расчет платежей и структуры лизинговой сделки на двухместный полноприводный квадроцикл или мотовездеход.
+            </p>
+            <div class="calc-card__preview-placeholder">
+              <span class="preview-text">График платежей и структура сделки</span>
+              <span class="preview-subtext">(Изображение формируется)</span>
+            </div>
+            <div class="calc-card__actions">
+              <a href="#" class="btn-pdf-download" onclick="alert('Файл расчета подготавливается менеджером. Свяжитесь с нами для получения индивидуального КП.'); return false;">
+                Скачать пример расчёта (PDF)
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Преимущества лизинга для бизнеса -->
+      <section class="benefits-section">
+        <h2 class="section-title">Преимущества приобретения техники в лизинг</h2>
+        <div class="benefits-grid">
+          <div class="benefit-card">
+            <h3 class="benefit-title">Налоговые преференции и возврат НДС</h3>
+            <p class="benefit-text">
+              Все лизинговые платежи уменьшают налогооблагаемую базу по налогу на прибыль (относятся на расходы), а сумма НДС в полном объеме принимается к вычету.
+            </p>
+          </div>
+          <div class="benefit-card">
+            <h3 class="benefit-title">Сохранение оборотных средств</h3>
+            <p class="benefit-text">
+              Техника начинает работать и приносить доход вашему предприятию сразу после внесения небольшого авансового платежа без заморозки оборотного капитала.
+            </p>
+          </div>
+          <div class="benefit-card">
+            <h3 class="benefit-title">Ускоренная амортизация</h3>
+            <p class="benefit-text">
+              Законодательство позволяет применять к предмету лизинга механизм ускоренной амортизации с коэффициентом до 3, что снижает налог на имущество.
+            </p>
+          </div>
+          <div class="benefit-card">
+            <h3 class="benefit-title">Гибкие условия финансирования</h3>
+            <p class="benefit-text">
+              Возможность составить индивидуальный график платежей — сезонный, регрессивный или равномерный с учетом специфики денежных потоков вашего бизнеса.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Баннер заявки на лизинг -->
+      <section class="leasing-contact-banner">
+        <div class="banner-content">
+          <h2 class="banner-title">Нужен индивидуальный расчет лизинга?</h2>
+          <p class="banner-subtitle">
+            Подберем технику под задачи вашей компании, согласуем спецификацию и передадим документы в любую выбранную вами лизинговую компанию за 1 рабочий день.
+          </p>
+        </div>
+        <div class="banner-actions">
+          <a href="tel:+79676120555" class="banner-btn banner-btn--red">Получить предложение</a>
+          <a href="mailto:office@yamaha24.ru" class="banner-btn banner-btn--outline">Отправить заявку по e-mail</a>
+        </div>
+      </section>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  :root {
+    --mm-blue: #0f1423;
+    --mm-red: #ED3333;
+    --mm-red-hover: #d62a2a;
+    --mm-white: #ffffff;
+    --mm-border: #e2e8f0;
+    --font-main: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  .leasing-page {
+    font-family: var(--font-main);
+    color: #1e293b;
+    background: #fdfdfd;
+    padding-bottom: 3.5rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .container--py {
+    padding-top: 1.5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  .breadcrumb a {
+    color: #64748b;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--mm-red);
+  }
+  .breadcrumb span {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .leasing-header {
+    margin-bottom: 2rem;
+  }
+  .page-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  /* Вводная карточка */
+  .leasing-intro-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 2.25rem 2.5rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+  }
+  .intro-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  .lead-text {
+    font-size: 1.18rem !important;
+    font-weight: 700;
+    color: var(--mm-blue) !important;
+    line-height: 1.55 !important;
+  }
+  .intro-content p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #334155;
+    margin: 0;
+  }
+
+  /* Секции */
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 1.5rem;
+  }
+
+  /* Примеры расчётов */
+  .calc-examples-section {
+    margin-bottom: 3rem;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .calc-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+    display: flex;
+    flex-direction: column;
+  }
+  .calc-card__badge {
+    display: inline-block;
+    align-self: flex-start;
+    background: #f1f5f9;
+    color: var(--mm-blue);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    margin-bottom: 0.85rem;
+  }
+  .calc-card__title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 0.5rem;
+  }
+  .calc-card__desc {
+    font-size: 0.95rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin: 0 0 1.25rem;
+  }
+  .calc-card__preview-placeholder {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .preview-text {
+    font-weight: 700;
+    color: var(--mm-blue);
+    font-size: 0.98rem;
+    margin-bottom: 0.25rem;
+  }
+  .preview-subtext {
+    font-size: 0.82rem;
+    color: #94a3b8;
+  }
+  .calc-card__actions {
+    margin-top: auto;
+  }
+  .btn-pdf-download {
+    display: block;
+    text-align: center;
+    background: var(--mm-blue);
+    color: var(--mm-white);
+    padding: 0.85rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .btn-pdf-download:hover {
+    background: #1e293b;
+    transform: translateY(-1px);
+  }
+
+  /* Преимущества */
+  .benefits-section {
+    margin-bottom: 3rem;
+  }
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .benefit-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 12px;
+    padding: 1.6rem 1.5rem;
+    border-top: 4px solid var(--mm-red);
+    box-shadow: 0 4px 15px rgba(15, 20, 35, 0.03);
+  }
+  .benefit-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 0.65rem;
+    line-height: 1.35;
+  }
+  .benefit-text {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0;
+  }
+
+  /* Баннер связи */
+  .leasing-contact-banner {
+    background: var(--mm-blue);
+    color: var(--mm-white);
+    border-radius: 14px;
+    padding: 2.25rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(15, 20, 35, 0.15);
+  }
+  .banner-content {
+    max-width: 680px;
+  }
+  .banner-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 0 0.6rem;
+    color: var(--mm-white);
+  }
+  .banner-subtitle {
+    font-size: 1rem;
+    margin: 0;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+  .banner-actions {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .banner-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem 1.6rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .banner-btn--red {
+    background: var(--mm-red);
+    color: var(--mm-white);
+    border: none;
+  }
+  .banner-btn--red:hover {
+    background: var(--mm-red-hover);
+    transform: translateY(-1px);
+  }
+  .banner-btn--outline {
+    background: transparent;
+    color: var(--mm-white);
+    border: 1.5px solid #475569;
+  }
+  .banner-btn--outline:hover {
+    border-color: var(--mm-white);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Адаптив */
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 1.75rem;
+    }
+    .leasing-intro-card, .calc-card {
+      padding: 1.4rem 1.2rem;
+    }
+    .leasing-contact-banner {
+      padding: 1.6rem 1.4rem;
+    }
+    .banner-actions {
+      width: 100%;
+      flex-direction: column;
+    }
+    .banner-btn {
+      width: 100%;
+    }
+  }
+</style>

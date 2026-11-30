@@ -1,6 +1,471 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+
+const seoTitle = 'Доставка и оплата техники и запчастей — Мир Моторов Красноярск';
+const seoDescr = 'Условия доставки квадроциклов, снегоходов, лодок и моторов по Красноярску и регионам России. Способы оплаты для физических и юридических лиц с НДС 22%.';
 ---
-<Layout title="Доставка и оплата">
-  <h1>Доставка и оплата</h1>
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="delivery-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <span>Доставка и оплата</span>
+      </nav>
+
+      <!-- Заголовок -->
+      <header class="delivery-header">
+        <h1 class="page-title">Доставка и оплата</h1>
+      </header>
+
+      <!-- РАЗДЕЛ: ДОСТАВКА -->
+      <section class="info-section">
+        <h2 class="section-title">Доставка</h2>
+        <div class="cards-grid">
+          <!-- Доставка по Красноярску -->
+          <div class="info-card">
+            <div class="card-badge">По городу</div>
+            <h3 class="card-heading">Доставка по Красноярску</h3>
+            <div class="card-body">
+              <div class="highlight-row">
+                <span class="highlight-label">Квадроциклы, снегоходы, лодочные моторы, лодки:</span>
+                <span class="highlight-val highlight-val--free">БЕСПЛАТНО</span>
+              </div>
+              <ul class="info-list">
+                <li>Технику доставляем либо на автомобиле «Газель», либо в специализированном прицепе.</li>
+                <li>От покупателя требуется подготовить место подъезда и самим подготовиться к разгрузке техники.</li>
+                <li>Запасные части и аксессуары — по договоренности с менеджером.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Доставка в регионы -->
+          <div class="info-card">
+            <div class="card-badge">По всей России</div>
+            <h3 class="card-heading">Доставка в регионы</h3>
+            <div class="card-body">
+              <p class="card-text">
+                Квадроциклы, снегоходы, лодочные моторы, лодки, запасные части и аксессуары доставляются согласно тарифам транспортных компаний и служб экспресс-доставки.
+              </p>
+              <ul class="info-list">
+                <li>Полное оформление всех сопроводительных документов на отправку.</li>
+                <li>Обязательно высылаем вам скан транспортной накладной с трек-номером для отслеживания груза в пути.</li>
+                <li>
+                  <strong>Для регионов с сезонной доставкой (зимником, речным или авиатранспортом):</strong> осуществляем резервирование товара по предоплате с <em>бесплатным ответственным хранением</em> на нашем складе и отправкой по готовности транспортного сообщения после доплаты оставшейся суммы.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ТК калькуляторы -->
+        <div class="tk-block">
+          <h4 class="tk-heading">Рассчитать стоимость доставки до своего населенного пункта вы можете на сайтах транспортных компаний:</h4>
+          <div class="tk-links">
+            <a href="https://pecom.ru/" target="_blank" rel="noopener" class="tk-link">ТК ПЭК</a>
+            <a href="https://www.dellin.ru/" target="_blank" rel="noopener" class="tk-link">Деловые Линии</a>
+            <a href="https://gtdel.com/" target="_blank" rel="noopener" class="tk-link">ТК КИТ (GTD)</a>
+            <a href="https://www.cdek.ru/" target="_blank" rel="noopener" class="tk-link">СДЭК</a>
+            <a href="https://www.ponyexpress.ru/" target="_blank" rel="noopener" class="tk-link">PONY EXPRESS</a>
+            <a href="https://www.major-express.ru/" target="_blank" rel="noopener" class="tk-link">Major Express</a>
+          </div>
+          <p class="tk-note">
+            Более подробную информацию по подбору оптимальной транспортной компании уточняйте у наших специалистов.
+          </p>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ: ОПЛАТА -->
+      <section class="info-section">
+        <h2 class="section-title">Оплата</h2>
+        <div class="payment-grid">
+          <!-- В магазине -->
+          <div class="pay-card">
+            <h3 class="pay-card__title">В магазине</h3>
+            <p class="pay-card__subtitle">При посещении мотосалона в Красноярске:</p>
+            <ul class="pay-list">
+              <li>Наличный расчет в кассе</li>
+              <li>Банковские карты всех платежных систем</li>
+              <li>Оплата по QR-коду (Система быстрых платежей)</li>
+            </ul>
+          </div>
+
+          <!-- Удаленно -->
+          <div class="pay-card">
+            <h3 class="pay-card__title">Удаленно</h3>
+            <p class="pay-card__subtitle">Для покупателей из других городов и регионов:</p>
+            <ul class="pay-list">
+              <li>Банковский перевод по счету (отгрузка товара осуществляется после поступления 100% предоплаты на счет поставщика)</li>
+              <li>Оплата по QR-коду через мобильное приложение банка</li>
+            </ul>
+          </div>
+
+          <!-- Для юрлиц -->
+          <div class="pay-card pay-card--vat">
+            <div class="vat-badge">НДС 22%</div>
+            <h3 class="pay-card__title">Для юридических лиц</h3>
+            <p class="pay-card__subtitle">Безналичный расчет с оформлением закрывающих документов:</p>
+            <ul class="pay-list">
+              <li>С НДС 22% на всю мототехнику</li>
+              <li>С НДС 22% на запчасти и аксессуары</li>
+              <li>С НДС 22% на экипировку</li>
+              <li>С НДС 22% на сервисные услуги и ремонт</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pay-footer-note">
+          Более подробную информацию по возможностям и способам оплаты уточняйте у наших менеджеров.
+        </div>
+      </section>
+
+      <!-- Баннер для связи -->
+      <section class="delivery-contact-banner">
+        <div class="banner-content">
+          <h2 class="banner-title">Остались вопросы по доставке или оплате?</h2>
+          <p class="banner-subtitle">
+            Позвоните нам или напишите в мессенджер — рассчитаем сроки и стоимость транспортировки в ваш населенный пункт.
+          </p>
+        </div>
+        <div class="banner-actions">
+          <a href="tel:+79676120555" class="banner-btn banner-btn--red">+7 (967) 612-05-55</a>
+          <a href="tel:+79676126900" class="banner-btn banner-btn--outline">+7 (967) 612-69-00</a>
+        </div>
+      </section>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  :root {
+    --mm-blue: #0f1423;
+    --mm-red: #ED3333;
+    --mm-red-hover: #d62a2a;
+    --mm-white: #ffffff;
+    --mm-border: #e2e8f0;
+    --font-main: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  .delivery-page {
+    font-family: var(--font-main);
+    color: #1e293b;
+    background: #fdfdfd;
+    padding-bottom: 3.5rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .container--py {
+    padding-top: 1.5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  .breadcrumb a {
+    color: #64748b;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--mm-red);
+  }
+  .breadcrumb span {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .delivery-header {
+    margin-bottom: 2rem;
+  }
+  .page-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .info-section {
+    margin-bottom: 3rem;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  /* Сетка карточек доставки */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .info-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+    display: flex;
+    flex-direction: column;
+  }
+  .card-badge {
+    align-self: flex-start;
+    background: #f1f5f9;
+    color: var(--mm-blue);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+  }
+  .card-heading {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 1rem;
+  }
+  .card-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #334155;
+    margin: 0 0 1rem;
+  }
+  .highlight-row {
+    background: #f8fafc;
+    border-left: 4px solid var(--mm-red);
+    padding: 0.85rem 1rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .highlight-label {
+    font-size: 0.92rem;
+    color: #475569;
+    font-weight: 600;
+  }
+  .highlight-val--free {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--mm-red);
+    letter-spacing: 0.05em;
+  }
+  .info-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .info-list li {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  /* Блок ссылок на ТК */
+  .tk-block {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 1.75rem 2rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+  }
+  .tk-heading {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mm-blue);
+    margin: 0 0 1rem;
+  }
+  .tk-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .tk-link {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: var(--mm-blue);
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .tk-link:hover {
+    background: var(--mm-blue);
+    color: var(--mm-white);
+    border-color: var(--mm-blue);
+  }
+  .tk-note {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0;
+  }
+
+  /* Сетка оплаты */
+  .payment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .pay-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+    display: flex;
+    flex-direction: column;
+  }
+  .pay-card--vat {
+    border-top: 4px solid var(--mm-red);
+    position: relative;
+  }
+  .vat-badge {
+    align-self: flex-start;
+    background: #fee2e2;
+    color: var(--mm-red);
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+  .pay-card__title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 0.4rem;
+  }
+  .pay-card__subtitle {
+    font-size: 0.92rem;
+    color: #64748b;
+    margin: 0 0 1.25rem;
+    line-height: 1.4;
+  }
+  .pay-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .pay-list li {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: #334155;
+    font-weight: 600;
+  }
+  .pay-footer-note {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--mm-blue);
+  }
+
+  /* Баннер связи */
+  .delivery-contact-banner {
+    background: var(--mm-blue);
+    color: var(--mm-white);
+    border-radius: 14px;
+    padding: 2.25rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(15, 20, 35, 0.15);
+  }
+  .banner-content {
+    max-width: 680px;
+  }
+  .banner-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 0 0.6rem;
+    color: var(--mm-white);
+  }
+  .banner-subtitle {
+    font-size: 1rem;
+    margin: 0;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+  .banner-actions {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .banner-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem 1.6rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .banner-btn--red {
+    background: var(--mm-red);
+    color: var(--mm-white);
+    border: none;
+  }
+  .banner-btn--red:hover {
+    background: var(--mm-red-hover);
+    transform: translateY(-1px);
+  }
+  .banner-btn--outline {
+    background: transparent;
+    color: var(--mm-white);
+    border: 1.5px solid #475569;
+  }
+  .banner-btn--outline:hover {
+    border-color: var(--mm-white);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Адаптив */
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 1.75rem;
+    }
+    .info-card, .tk-block, .pay-card {
+      padding: 1.4rem 1.2rem;
+    }
+    .delivery-contact-banner {
+      padding: 1.6rem 1.4rem;
+    }
+    .banner-actions {
+      width: 100%;
+      flex-direction: column;
+    }
+    .banner-btn {
+      width: 100%;
+    }
+  }
+</style>

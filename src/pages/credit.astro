@@ -1,6 +1,160 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+
+const seoTitle = 'Рассрочка и кредитование мототехники — Мир Моторов Красноярск';
+const seoDescr = 'Программы кредитования и рассрочки на квадроциклы, снегоходы и лодочные моторы в мотосалоне Мир Моторов Красноярск.';
 ---
-<Layout title="Рассрочка и кредитование">
-  <h1>Рассрочка и кредитование</h1>
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="credit-page">
+    <div class="container container--py">
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <span>Рассрочка и кредитование</span>
+      </nav>
+
+      <div class="credit-dev-card">
+        <h1 class="page-title">Рассрочка и кредитование</h1>
+        <p class="dev-status">Страница находится в разработке</p>
+        <p class="dev-text">
+          В настоящее время мы обновляем кредитные программы и условия беспроцентной рассрочки от банков-партнеров. Для подачи предварительной заявки на технику или расчета ежемесячного платежа свяжитесь с нашим кредитным отделом.
+        </p>
+        <div class="card-actions">
+          <a href="tel:+79676120555" class="action-btn action-btn--red">+7 (967) 612-05-55</a>
+          <a href={u("/catalog")} class="action-btn action-btn--dark">Перейти в каталог техники</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  :root {
+    --mm-blue: #0f1423;
+    --mm-red: #ED3333;
+    --mm-red-hover: #d62a2a;
+    --mm-white: #ffffff;
+    --mm-border: #e2e8f0;
+    --font-main: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  .credit-page {
+    font-family: var(--font-main);
+    color: #1e293b;
+    background: #fdfdfd;
+    padding-bottom: 4rem;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .container--py {
+    padding-top: 1.5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 2rem;
+  }
+  .breadcrumb a {
+    color: #64748b;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--mm-red);
+  }
+  .breadcrumb span {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .credit-dev-card {
+    background: #ffffff;
+    border: 1px solid var(--mm-border);
+    border-radius: 14px;
+    padding: 4rem 2rem;
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(15, 20, 35, 0.04);
+  }
+
+  .page-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--mm-blue);
+    margin: 0 0 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .dev-status {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--mm-red);
+    margin: 0 0 1.25rem;
+  }
+
+  .dev-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0 auto 2.25rem;
+    max-width: 540px;
+  }
+
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem 1.6rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .action-btn--red {
+    background: var(--mm-red);
+    color: var(--mm-white);
+  }
+  .action-btn--red:hover {
+    background: var(--mm-red-hover);
+    transform: translateY(-1px);
+  }
+
+  .action-btn--dark {
+    background: var(--mm-blue);
+    color: var(--mm-white);
+  }
+  .action-btn--dark:hover {
+    background: #1e293b;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 600px) {
+    .credit-dev-card {
+      padding: 2.5rem 1.25rem;
+    }
+    .page-title {
+      font-size: 1.75rem;
+    }
+    .card-actions {
+      flex-direction: column;
+    }
+    .action-btn {
+      width: 100%;
+    }
+  }
+</style>

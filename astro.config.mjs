@@ -15,16 +15,9 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   // integrations: [sitemap()],
   integrations: [],
-  // ⚠️ ВРЕМЕННО! Только для GitHub Pages домена mirmotorov.github.io/mirmotorov-astro/
-  // Astro ДОЛЖЕН добавлять '/mirmotorov-astro/' ВО ВСЕ ссылки на картинки/CSS/JS.
-  // ИНАЧЕ все src="/_astro/..." будут ОШИБОЧНО указывать на https://mirmotorov.github.io/_astro/... (без /mirmotorov-astro!)
-  // и браузер получит 404 HTML вместо картинки → сайт без стилей/изображений (только текст!).
-  // КОГДА ПЕРЕНОСИМ НА mirmotorov24.ru (кастомный домен, корень сайта) — ЗАКОММЕНТИРУЙТЕ base: ниже!
-  base: '/mirmotorov-astro/',
-  // GitHub Pages Static Hosting обслуживает только /catalog/index.html по URL /catalog/ (С / В КОНЦЕ!)
-  // Если URL /catalog без / — GH Pages выдаёт 404!
-  // trailingSlash: 'always' — Astro ВСЕГДА ДОБАВЛЯЕТ / в конце. Все страницы = /catalog/.
-  // Также Astro <Link href="/catalog"> редиректит автоматически на /catalog/.
-  trailingSlash: 'always',
+  // ⚠️ PRODUCTION (Тестовый домен aodes-krasnoyarsk.ru + потом основной mirmotorov24.ru!)
+  // НЕ base: '/' ПО УМОЛЧАНИЮ = без префикса! (УДАЛЕНО старое base: '/mirmotorov-astro/' — это только для GitHub Pages)
+  // trailingSlash: ignore — стандарт. На shared-хостинге (reg.ru / beget) работает и /catalog и /catalog/ — 301 сам редиректит.
+  trailingSlash: 'ignore',
 });
 

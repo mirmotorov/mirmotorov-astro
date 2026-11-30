@@ -6,11 +6,14 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "astro dev --host 127.0.0.1 --port 5173",
+    "build": "astro build && node scripts/postbuild-copy-extra.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "import": "tsx scripts/import-technique.ts"
+    "import": "tsx scripts/import-technique.ts",
+    "merge-parts": "python scripts/merge_parts.py",
+    "deploy": "node scripts/ftp-deploy.mjs",
+    "update-all": "npm run import -- product.csv && python scripts/merge_parts.py && npm run build && node scripts/ftp-deploy.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -19,6 +22,7 @@
     "sharp": "^0.35.3"
   },
   "devDependencies": {
+    "basic-ftp": "^6.2.1",
     "tsx": "^4.19.1"
   }
 }

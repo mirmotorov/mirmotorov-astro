@@ -4,23 +4,27 @@
 const COMPANY = {
   name: 'ООО «Автодом «На Королева»',
   brand: 'Мир Моторов 24',
-  phoneDisplay: '+7 (391) 236-05-15',
-  phoneHref: 'tel:+73912360515',
-  emailDisplay: 'office@yamaha24.ru',
-  emailHref: 'mailto:office@yamaha24.ru',
-  address: '660064, Красноярск, ул. Вавилова, 1 к.Г, пом. 2',
+  phones: [
+    { display: '+7 (967) 612-05-55', href: 'tel:+79676120555' },
+    { display: '+7 (967) 612-69-00', href: 'tel:+79676126900' },
+  ],
+  emails: [
+    { display: 'ametist24@bk.ru', href: 'mailto:ametist24@bk.ru' },
+    { display: 'sales@yamaha24.ru', href: 'mailto:sales@yamaha24.ru' },
+  ],
+  address: '660131 г. Красноярск, проспект Металлургов 2р',
   schedule: [
     { day: 'Пн – Пт', time: 'с 09:00 до 19:00' },
-    { day: 'Сб',      time: 'с 10:00 до 18:00' },
-    { day: 'Вс',      time: 'с 10:00 до 17:00' },
+    { day: 'Сб',      time: 'с 09:00 до 17:00' },
+    { day: 'Вс',      time: 'выходной' },
   ],
   socials: [
-    { label: 'ВКонтакте',   href: 'https://vk.com/yourpage',     text: 'Мир Моторов' },
-    { label: 'Telegram',    href: 'https://t.me/yourusername',  text: '@mirmotorov' },
-    { label: 'MAX Мессенджер', href: 'https://max.ru/yourid',   text: 'MAX: мirmotorov24' },
+    { label: 'ВКонтакте',   href: 'https://vk.com/mirmotorovstels', text: 'Мир Моторов' },
+    { label: 'Telegram',    href: 'https://t.me/Mirmotorov24',       text: '@Mirmotorov24' },
+    { label: 'MAX Мессенджер', href: 'https://max.ru/u/f9LHodD0cOJwxjTwFjiYGmw-7-IKUHrY51ckflv-5ztQpp_hbzETMyTMJIo', text: 'MAX' },
   ],
 };
-import { u } from '../utils/_urls.astro';
+import { u } from '../utils/urls.ts';
 ---
 
 <section class="contact">
@@ -36,19 +40,27 @@ import { u } from '../utils/_urls.astro';
       <div class="contact__info">
         <div class="info__card">
           <div class="info__row">
-            <span class="info__label">📞 Телефон (принимаем звонки ежедневно):</span>
-            <a class="info__val info__big info__red" href={COMPANY.phoneHref}>{COMPANY.phoneDisplay}</a>
+            <span class="info__label">Телефоны (принимаем звонки ежедневно):</span>
+            <div class="info__phones">
+              {COMPANY.phones.map(p => (
+                <a class="info__val info__big info__red" href={p.href}>{p.display}</a>
+              ))}
+            </div>
           </div>
           <div class="info__row">
-            <span class="info__label">✉️ Email для заявок и вопросов:</span>
-            <a class="info__val" href={COMPANY.emailHref}>{COMPANY.emailDisplay}</a>
+            <span class="info__label">Email для заявок и вопросов:</span>
+            <div class="info__emails">
+              {COMPANY.emails.map(e => (
+                <a class="info__val" href={e.href}>{e.display}</a>
+              ))}
+            </div>
           </div>
           <div class="info__row">
-            <span class="info__label">📍 Юридический / фактический адрес:</span>
+            <span class="info__label">Юридический / фактический адрес:</span>
             <span class="info__val">{COMPANY.address}</span>
           </div>
           <div class="info__row">
-            <span class="info__label">🏪 Режим работы салона:</span>
+            <span class="info__label">Режим работы салона:</span>
             <ul class="info__schedule">
               {COMPANY.schedule.map(s => (
                 <li><strong>{s.day}</strong> <span>{s.time}</span></li>
@@ -56,7 +68,7 @@ import { u } from '../utils/_urls.astro';
             </ul>
           </div>
           <div class="info__row info__last">
-            <span class="info__label">💬 Написать нам в мессенджер:</span>
+            <span class="info__label">Написать нам в мессенджер:</span>
             <div class="info__social">
               {COMPANY.socials.map(s => (
                 <a class="social-btn" href={s.href} target="_blank" rel="noopener">{s.label}</a>
@@ -176,9 +188,15 @@ import { u } from '../utils/_urls.astro';
     transition: color 0.15s;
   }
   .info__val:hover { color: #ED3333; }
-  .info__big { font-size: 1.5rem; font-weight: 800; }
+  .info__big { font-size: 1.4rem; font-weight: 800; }
   .info__red { color: #ED3333; }
   .info__red:hover { color: #ff5b5b; }
+  .info__phones,
+  .info__emails {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
 
   .info__schedule {
     list-style: none;

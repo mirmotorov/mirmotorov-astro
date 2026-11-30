@@ -115,20 +115,27 @@ export function getProductImage(
     ]);
   }
 
-  // Пробуем каждую вариацию в нижнем регистре, в оригинале, с заменой пробелов на - и т.д.
+  // Пробуем каждую вариацию в нижнем регистре, в оригинале, с заменой расширения (.jpg/.png) и т.д.
   for (const raw of attempts) {
-    const candidates = [
-      raw.toLowerCase(),
-      raw,
-      raw.replace(/\s+/g, '-'),
-      raw.replace(/\s+/g, '_'),
-      decodeURIComponent(raw).toLowerCase(),
-      pathBasename(raw).toLowerCase(),
-    ];
-    for (const c of candidates) {
-      if (!c) continue;
-      const hit = IMAGE_INDEX[c];
-      if (hit) return hit;
+    const dotIdx = raw.lastIndexOf('.');
+    const withoutExt = dotIdx > 0 ? raw.substring(0, dotIdx) : raw;
+    const alts = [raw, `${withoutExt}.jpg`, `${withoutExt}.png`, `${withoutExt}.jpeg`, `${withoutExt}.webp`];
+
+    for (const alt of alts) {
+      const candidates = [
+        alt.toLowerCase(),
+        alt,
+        alt.replace(/\s+/g, '-'),
+        alt.replace(/\s+/g, '_'),
+        alt.replace(/-\s+/g, '-'),
+        decodeURIComponent(alt).toLowerCase(),
+        pathBasename(alt).toLowerCase(),
+      ];
+      for (const c of candidates) {
+        if (!c) continue;
+        const hit = IMAGE_INDEX[c];
+        if (hit) return hit;
+      }
     }
   }
 

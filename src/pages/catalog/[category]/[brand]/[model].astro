@@ -111,7 +111,7 @@ const RU_CHAR_MAP = {
   country_of_origin: 'Страна производства',
 };
 function cleanStr(s) {
-  return (String(s || '')).toLowerCase().replace(/[^a-zа-я0-9]/gi, '');
+  return (String(s || '')).toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/gi, '');
 }
 
 // ============================================================
@@ -222,8 +222,7 @@ const FLAT_CHARS = {
     ['towing','Буксировка прицепа, кг'],
     // 5) Габариты и вес
     ['weight','Снаряженный вес, кг'],
-    ['dimensions','Габариты Д×Ш×В, мм'],
-    ['length_width','Длина × ширина, мм'],
+    ['dimensions','Габаритные размеры, мм (Д×Ш×В)'],
     ['wheelbase','Колёсная база, мм'],
     ['ground_clearance','Дорожный просвет, мм'],
     ['max_speed','Максимальная скорость, км/ч'],
@@ -262,7 +261,7 @@ const FLAT_CHARS = {
     ['cargo','Багаж, кг'],
     ['towing','Буксировка, кг'],
     ['weight','Вес, кг'],
-    ['dimensions','Габариты Д×Ш×В, мм'],
+    ['dimensions','Габаритные размеры, мм (Д×Ш×В)'],
     // ✅ Гусеница — ПЕРЕНЕСЕНА В КОНЕЦ (габариты)
     ['caterpillar_len','Длина гусеницы, мм'],
     ['track_width_mm','Ширина гусеницы, мм'],
@@ -337,7 +336,7 @@ const FLAT_CHARS = {
     ['leg_len_in','Длина вала, дюймы'],
     ['tilt_angle','Угол наклона (фиксаций)'],
     ['trim','Трим (подъём / опускание)'],
-    ['dimensions','Габариты Д×Ш×В, мм'],
+    ['dimensions','Габаритные размеры, мм (Д×Ш×В)'],
     ['max_speed','Максимальная скорость с лодкой, км/ч'],
     ['equipment','Комплектация'],
     ['char_warranty','Гарантия'],
@@ -345,20 +344,50 @@ const FLAT_CHARS = {
     ['country_of_origin','Страна производства'],
   ],
 };
+const standardCleanNames = new Set(Object.entries(RU_CHAR_MAP).flatMap(([k, v]) => [cleanStr(k), cleanStr(v)]));
+for (const list of Object.values(FLAT_CHARS)) {
+  for (const [k, label] of list) {
+    standardCleanNames.add(cleanStr(k));
+    standardCleanNames.add(cleanStr(label));
+  }
+}
+
 function buildFlatChars(mainCat) {
   const rows = FLAT_CHARS[mainCat] || [];
   const seenKeys = {};
   const seenLabelVal = {};
+  const seenSemantic = {};
   const out = [];
   for (let i = 0; i < rows.length; i++) {
     const k = rows[i][0]; const label = rows[i][1];
     const v = valueOf(k); if (!v) continue;
     if (seenKeys[k]) continue; // уже добавили
-    const keyForDup = label + '@' + cleanStr(v);
+    const keyForDup = cleanStr(label) + '@' + cleanStr(v);
     if (seenLabelVal[keyForDup]) continue; // дубликат по label+значению
     seenKeys[k] = true;
     seenLabelVal[keyForDup] = true;
+    if (k === 'dimensions') seenSemantic['dimensions'] = true;
+    if (k === 'transmission') seenSemantic['transmission'] = true;
+    if (k === 'warranty' || k === 'char_warranty') seenSemantic['warranty'] = true;
     out.push([k, label, v]);
+  }
+  // Добавляем только уникальные дополнительные характеристики из product.characteristics:
+  if (product.characteristics && typeof product.characteristics === 'object') {
+    for (const [k, v] of Object.entries(product.characteristics)) {
+      if (!v || String(v).trim() === '') continue;
+      const cleanK = cleanStr(k);
+      if (standardCleanNames.has(cleanK)) continue; // уже обработано в стандартном списке выше!
+
+      // Исключаем смысловые дубликаты, если параметр уже выведен в основной таблице:
+      if (seenSemantic['dimensions'] && (cleanK.includes('габарит') || cleanK.includes('размер'))) continue;
+      if (seenSemantic['transmission'] && (cleanK.includes('трансмисс') || cleanK.includes('коробка') || cleanK.includes('кпп'))) continue;
+      if (seenSemantic['warranty'] && cleanK.includes('гарант')) continue;
+
+      const keyForDup = cleanK + '@' + cleanStr(v);
+      if (seenLabelVal[keyForDup]) continue;
+      seenLabelVal[keyForDup] = true;
+      out.push([k, k, String(v)]);
+    }
   }
   return out;
 }
@@ -458,15 +487,17 @@ const breadcrumbs = [
         </div>
 
         <button class="btn-primary" id="contact-btn">Забронировать</button>
+        <button class="btn-secondary" id="cart-btn">Добавить в корзину</button>
+        <div id="cart-toast" class="cart-toast" style="display:none;">Товар добавлен в корзину!</div>
         <p class="btn-sub">Менеджер перезвонит в течение 15 минут в рабочее время</p>
       </aside>
     </div>
 
-    {/* ============== 2) НИЖНЯЯ ЧАСТЬ (ВСЯ ШИРИНА) ============== */}
+    {/* ============== 2) НИЖНЯЯ ЧАСТЬ: О ТОВАРЕ + ТАБЛИЦА ХАРАКТЕРИСТИК ============== */}
     <div class="product-bottom">
 
-      {fullText && fullText.trim() && (
-        <section class="bottom-section about-wide">
+      {fullText && fullText.trim() && fullText.trim() !== product.description?.trim() && (
+        <section class="bottom-section">
           <h2 class="h2-section">О товаре</h2>
           <div class="about-product">
             {fullText.includes('<') || fullText.includes('&#') ? (
@@ -594,7 +625,7 @@ const breadcrumbs = [
 @media (max-width: 980px) { .product-top { grid-template-columns: 1fr; gap: 1.5rem; } }
 
 /* ГАЛЕРЕЯ */
-.gallery { display: flex; flex-direction: column; gap: 1rem; }
+.gallery { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .main-image {
   aspect-ratio: 4 / 3;
   background: #fafafa;
@@ -607,12 +638,35 @@ const breadcrumbs = [
   min-height: 300px;
   contain: layout style;
   overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .gallery--tall .main-image { aspect-ratio: 3 / 4; }
 .main-image :global(img), .main-image img {
-  max-width: 100%; max-height: 100%;
-  width: auto !important; height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  height: 100% !important;
   object-fit: contain !important;
+  display: block !important;
+}
+/* ✅ Mobile: картинка ТОЧНО не выходит за экран (жесткий зажим!) */
+@media (max-width: 760px) {
+  .main-image {
+    padding: 0.75rem;
+    min-height: 0;
+    border-radius: 12px;
+  }
+  .main-image :global(img), .main-image img {
+    max-width: 100vw !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  .thumbs-scroll { padding: 0.2rem 0.1rem 0.5rem; gap: 0.4rem; }
+  .thumb-btn { width: 80px !important; height: 62px !important; }
+  .gallery--tall .thumb-btn { width: 66px !important; height: 88px !important; }
 }
 .no-photo { color: #9ca3af; padding: 2rem; }
 
@@ -706,6 +760,34 @@ const breadcrumbs = [
 .price-vat-note { color: #6b7280; font-size: 0.82rem; margin-top: 0.15rem; }
 .price-no-vat { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; font-size: 0.76rem; color: #9ca3af; }
 
+.btn-secondary {
+  margin-top: 0.6rem;
+  background: #ffffff;
+  color: #ED3333;
+  border: 2px solid #ED3333;
+  padding: 0.9rem 1.3rem;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+  letter-spacing: 0.005em;
+  transition: background 0.15s, transform 0.15s, color 0.15s;
+}
+.btn-secondary:hover { background: #ED3333; color: #fff; transform: translateY(-1px); }
+.btn-secondary:active { transform: translateY(0); }
+.cart-toast {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  background: #10b981;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  text-align: center;
+  animation: toastIn 0.25s ease-out;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
 .btn-primary {
   margin-top: 0.3rem;
   background: #111827;
@@ -722,6 +804,20 @@ const breadcrumbs = [
 .btn-primary--full { width: 100%; }
 .btn-sub { margin: 0; color: #6b7280; font-size: 0.78rem; }
 
+.product-short-desc {
+  margin: 0.8rem 0 1rem;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  border-left: 3px solid var(--brand-red, #ED3333);
+  border-radius: 6px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: #334155;
+}
+.product-short-desc p {
+  margin: 0;
+}
+
 /* ==== BOTTOM SECTION ==== */
 .product-bottom { border-top: 1px solid #f1f5f9; padding-top: 1rem; }
 .bottom-section { margin: 2rem 0; padding-bottom: 1rem; }
@@ -733,14 +829,24 @@ const breadcrumbs = [
   color: #111827;
 }
 
+.about-product {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem 1.8rem;
+  width: 100%;
+  box-sizing: border-box;
+}
 .about-product p {
   color: #374151;
-  line-height: 1.65;
+  line-height: 1.7;
   margin: 0 0 0.85rem;
   font-size: 0.98rem;
+  text-align: left;
 }
-.about-wide .about-product { max-width: 100%; margin: 0 auto; text-align: center; }
-.about-wide .about-product p { text-align: center; }
+.about-product p:last-child {
+  margin-bottom: 0;
+}
 
 .chars-wrap {
   background: #ffffff;
@@ -860,36 +966,38 @@ const breadcrumbs = [
 .form-agree { margin: 0; font-size: 0.74rem; color: #6b7280; text-align: center; }
 </style>
 
-<script>
-/* ⚡ Vanilla JS — галерея thumbnails + modal */
+<script define:vars={{ productData: { id: product.modelSlug ? `${mainCatSlug}/${product.brandSlug}/${product.modelSlug}` : String(Date.now()), modelSlug: product.modelSlug || '', brandSlug: product.brandSlug || '', categorySlug: mainCatSlug || '', title: product.title || '', price: price || 0, article: product.article || '', photo: product.photo?.[0] || '' } }}>
+/* ===== Корзина + бронирование (отправка на сервер PHP → MAX бот) ===== */
+const CART_KEY = 'mm24_cart_v1';
+const __PRODUCT__ = productData;
+
+/* ===== Cart helpers ===== */
+function cartRead() { try { const raw = localStorage.getItem(CART_KEY); return raw && raw !== '' ? JSON.parse(raw) : []; } catch { return []; } }
+function cartWrite(items) { localStorage.setItem(CART_KEY, JSON.stringify(items)); window.dispatchEvent(new CustomEvent('mm24:cart-change')); }
+function cartAdd(item) { const items = cartRead(); const i = items.findIndex(x => x.id === item.id); if (i >= 0) items[i].quantity += 1; else items.push({ ...item, quantity: 1 }); cartWrite(items); return items; }
+function fmtRur(n) { return (n || 0) > 0 ? (n).toLocaleString('ru-RU') + ' ₽' : 'Цена уточняется'; }
+
+/* ===== DOM Ready ===== */
 document.addEventListener('DOMContentLoaded', () => {
   // --- Thumbnails ---
-  const wrap = document.getElementById('thumbsWrap') as HTMLDivElement | null;
-  const mainImg = document.getElementById('mainImage') as HTMLImageElement | null;
+  const wrap = document.getElementById('thumbsWrap');
+  const mainImg = document.getElementById('mainImage');
   if (wrap && mainImg) {
     wrap.querySelectorAll('.thumb-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const anyBtn = btn as any;
-        const idx = Number(anyBtn.dataset.idx || '0');
-        const allThumbs = wrap.querySelectorAll<HTMLButtonElement>('.thumb-btn');
+        const idx = Number(btn.dataset.idx || '0');
+        const allThumbs = wrap.querySelectorAll('.thumb-btn');
         const clickedBtn = allThumbs[idx];
         if (!clickedBtn) return;
         allThumbs.forEach(b => b.classList.remove('active'));
         clickedBtn.classList.add('active');
-
         const innerImg = clickedBtn.querySelector('img');
         if (!innerImg) return;
-        // Копируем все src/sizes/data с thumb
         for (const attr of ['src', 'srcset', 'sizes', 'alt', 'width', 'height']) {
-          const v = innerImg.getAttribute(attr);
-          if (v) mainImg.setAttribute(attr, v);
+          const v = innerImg.getAttribute(attr); if (v) mainImg.setAttribute(attr, v);
         }
-        // Astro Image data attributes
         for (const attr of innerImg.getAttributeNames()) {
-          if (attr.startsWith('data-')) {
-            const v = innerImg.getAttribute(attr);
-            if (v) mainImg.setAttribute(attr, v);
-          }
+          if (attr.startsWith('data-')) { const v = innerImg.getAttribute(attr); if (v) mainImg.setAttribute(attr, v); }
         }
         mainImg.removeAttribute('loading');
         mainImg.style.opacity = '0.55';
@@ -899,19 +1007,95 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Modal ---
-  const modal = document.getElementById('contactModal') as HTMLDivElement | null;
+  const modal = document.getElementById('contactModal');
   const openBtn = document.getElementById('contact-btn');
   const shut = () => { if (modal) { modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; } };
   const open = () => { if (modal) { modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; } };
   if (openBtn) openBtn.addEventListener('click', open);
-  const form = document.getElementById('contactForm') as HTMLFormElement | null;
-  modal?.addEventListener('click', (e) => { if ((e.target as Element).hasAttribute('data-close')) shut(); });
+  const form = document.getElementById('contactForm');
+  modal?.addEventListener('click', (e) => { if (e.target.hasAttribute('data-close')) shut(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
-  form?.addEventListener('submit', (e) => {
+
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    // TODO: здесь подключить реальную отправку на почту / Telegram API / Formspree
-    alert('Спасибо! Ваша заявка принята. Менеджер свяжется с вами в течение 15 минут.');
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    const comment = String(fd.get('comment') || '').trim();
+
+    if (!name || name.length < 2) { alert('Пожалуйста, введите ваше ФИО'); form.querySelector('input[name="name"]')?.focus(); return; }
+    if (!phone || phone.replace(/\D/g,'').length < 10) { alert('Введите корректный номер телефона (не менее 10 цифр)'); form.querySelector('input[name="phone"]')?.focus(); return; }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn?.textContent;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ Отправляем...'; }
+
+    let ok = false, errorMsg = '';
+    try {
+      const resp = await fetch('/api/send-booking.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          type: 'book',
+          fio: name, phone, comment,
+          productTitle: __PRODUCT__.title,
+          productPrice: __PRODUCT__.price || 0,
+          productArticle: __PRODUCT__.article || '',
+        }),
+      });
+      const rawText = await resp.text();
+      let json = null;
+      try {
+        json = JSON.parse(rawText);
+      } catch (jsonErr) {
+        // ВСЕГДА показываем ТОЧНЫЙ ответ сервера, если не JSON
+        errorMsg = 'Ответ сервера не JSON (первые 500 символов):\n\n' + (rawText || '(пустой ответ)').slice(0, 500);
+      }
+      if (json) {
+        ok = !!json.ok;
+        if (!ok && json.error) errorMsg = String(json.error);
+      }
+    } catch (err) {
+      errorMsg = err && err.message ? 'Сетевая ошибка: ' + String(err.message) : 'Нет связи с сервером';
+    }
+
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
     shut();
+
+    if (ok) {
+      alert('✅ Заявка успешно отправлена!\n\nНаш менеджер свяжется с вами в течение 15 минут в рабочее время.\n\nСпасибо за обращение!');
+      form.reset();
+    } else {
+      alert(
+        '⚠️ Заявка временно не может быть отправлена автоматически.\n\n' +
+        'Ошибка: ' + (errorMsg || 'сервер недоступен') + '\n\n' +
+        'Пожалуйста, позвоните нам по телефону:\n' +
+        '📞 8 (391) 272-05-55\n\n' +
+        'Мы обработаем вашу заявку лично в кратчайшие сроки!'
+      );
+      form.reset();
+    }
+  });
+
+  // --- Cart button ---
+  const cartBtn = document.getElementById('cart-btn');
+  const cartToast = document.getElementById('cart-toast');
+  cartBtn?.addEventListener('click', () => {
+    cartAdd({
+      id: __PRODUCT__.id,
+      modelSlug: __PRODUCT__.modelSlug,
+      brandSlug: __PRODUCT__.brandSlug,
+      categorySlug: __PRODUCT__.categorySlug,
+      title: __PRODUCT__.title,
+      price: __PRODUCT__.price || 0,
+      article: __PRODUCT__.article,
+      photo: __PRODUCT__.photo,
+    });
+    if (cartToast) {
+      cartToast.style.display = 'block';
+      clearTimeout(window.__cartToast);
+      window.__cartToast = setTimeout(() => { if (cartToast) cartToast.style.display = 'none'; }, 2200);
+    }
   });
 });
 </script>

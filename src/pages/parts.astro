@@ -1,6 +1,1551 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+import maxIcon from '../assets/images/icon/max.jpg';
+import rawData from '../data/catalog/parts_and_accessories.json';
+
+// Фильтруем только запчасти
+const allParts = rawData.filter((item: any) => item.section === 'Запчасти');
+
+// Статистика по брендам для фильтров
+const brandCounts: Record<string, number> = {};
+let withPriceCount = 0;
+let requestPriceCount = 0;
+
+for (const p of allParts) {
+  const b = p.brand || 'Другие бренды';
+  brandCounts[b] = (brandCounts[b] || 0) + 1;
+  if (p.has_price) withPriceCount++;
+  else requestPriceCount++;
+}
+
+// Сортируем бренды по популярности
+const sortedBrands = Object.entries(brandCounts)
+  .sort((a, b) => b[1] - a[1])
+  .map(([name, count]) => ({ name, count }));
+
+// Подготавливаем компактный индекс для клиентской фильтрации и поиска
+const clientPartsIndex = allParts.map((item: any) => ({
+  c: item.code || '',
+  a: item.article || '',
+  t: item.title || '',
+  b: item.brand || 'Другие',
+  q: item.quantity || 0,
+  p: item.price !== null ? item.price : null,
+  u: item.unit || 'шт',
+  ph: item.photos || []
+}));
+
+const seoTitle = 'Каталог запчастей для мототехники — Мир Моторов Красноярск';
+const seoDescr = 'Оригинальные запчасти для квадроциклов, снегоходов, лодочных моторов YAMAHA, STELS, AODES, Gladiator, Parsun, Sea-Pro. В наличии в Красноярске, быстрая доставка по РФ.';
 ---
-<Layout title="Запчасти">
-  <h1>Запчасти</h1>
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="parts-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <a href={u("/catalog")}>Каталог</a> /
+        <span>Запчасти</span>
+      </nav>
+
+      <!-- Заголовок и баннер поиска -->
+      <header class="parts-header">
+        <div class="parts-header__text">
+          <h1 class="parts-title">Каталог запчастей</h1>
+          <p class="parts-subtitle">
+            В наличии <strong>{allParts.length.toLocaleString('ru-RU')}</strong> позиций оригинальных и аналоговых деталей для квадроциклов, снегоходов и лодочных моторов в Красноярске.
+          </p>
+        </div>
+
+        <div class="parts-search-bar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="partsSearchInput"
+              class="parts-search-input"
+              placeholder="Поиск по артикулу (OEM), коду 1С или наименованию детали..."
+              autocomplete="off"
+            />
+            <button type="button" id="partsClearBtn" class="parts-clear-btn" style="display:none;" title="Очистить поиск">✕</button>
+          </div>
+          <div class="search-tip">
+            Например: <span class="tip-link" data-search="фильтр">фильтр</span>, <span class="tip-link" data-search="прокладка">прокладка</span>, <span class="tip-link" data-search="сальник">сальник</span>, <span class="tip-link" data-search="реле">реле</span>, артикул <strong>TG000923</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Фильтры по брендам и типу цены -->
+      <div class="parts-filters-bar">
+        <div class="filters-group">
+          <span class="filters-label">Производитель:</span>
+          <div class="brand-pills" id="brandFilters">
+            <button type="button" class="pill pill--active" data-brand="ALL">
+              Все бренды <span class="pill-badge">{allParts.length}</span>
+            </button>
+            {sortedBrands.slice(0, 8).map(b => (
+              <button type="button" class="pill" data-brand={b.name}>
+                {b.name} <span class="pill-badge">{b.count}</span>
+              </button>
+            ))}
+            {sortedBrands.length > 8 && (
+              <div class="more-brands-dropdown">
+                <select id="moreBrandsSelect" class="more-brands-select">
+                  <option value="">Другие бренды ({sortedBrands.length - 8})...</option>
+                  {sortedBrands.slice(8).map(b => (
+                    <option value={b.name}>{b.name} ({b.count})</option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div class="filters-row-secondary">
+          <div class="parts-counter" id="partsResultsCount">
+            Найдено: <strong>{allParts.length}</strong> шт.
+          </div>
+        </div>
+      </div>
+
+      <!-- Таблица / Список запчастей -->
+      <div class="parts-table-wrap">
+        <div class="parts-table-header">
+          <div class="th th--article">Артикул / Код</div>
+          <div class="th th--brand">Бренд</div>
+          <div class="th th--title">Наименование детали</div>
+          <div class="th th--qty">Наличие</div>
+          <div class="th th--price">Цена</div>
+          <div class="th th--action">Действие</div>
+        </div>
+
+        <div class="parts-list" id="partsList">
+          <!-- Рендерится через JavaScript -->
+        </div>
+
+        <!-- Состояние пустого поиска -->
+        <div class="parts-empty" id="partsEmpty" style="display: none;">
+          <div class="parts-empty__icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <h3>Ничего не найдено</h3>
+          <p>По вашему запросу деталей не найдено. Попробуйте ввести часть артикула или связаться с нами для подбора.</p>
+          <button type="button" class="btn-reset" id="partsResetBtn">Сбросить фильтры</button>
+        </div>
+      </div>
+
+      <!-- Пагинация -->
+      <div class="pagination-wrap" id="paginationWrap">
+        <button type="button" class="page-btn page-btn--nav" id="prevPageBtn" disabled>← Назад</button>
+        <div class="pages-list" id="pagesList"></div>
+        <button type="button" class="page-btn page-btn--nav" id="nextPageBtn">Вперед →</button>
+      </div>
+
+      <!-- Блок консультации и подбора запчастей -->
+      <div class="parts-consult-banner">
+        <div class="consult-content">
+          <div class="consult-text">
+            <h3 class="consult-title">Не нашли нужную деталь или сомневаетесь в совместимости?</h3>
+            <p class="consult-desc">Наши мастера подберут запчасть по VIN-номеру квадроцикла, снегохода или номеру модели лодочного мотора за 5 минут.</p>
+          </div>
+        </div>
+        <div class="consult-actions">
+          <a href="https://max.ru/u/f9LHodD0cOJwxjTwFjiYGmw-7-IKUHrY51ckflv-5ztQpp_hbzETMyTMJIo" target="_blank" rel="noopener" class="btn-consult btn-consult--max">
+            <img src={maxIcon.src} alt="MAX" width="22" height="22" class="btn-icon-max" />
+            Написать в MAX
+          </a>
+          <a href="https://t.me/Mirmotorov24" target="_blank" rel="noopener" class="btn-consult btn-consult--tg">
+            Написать в Telegram
+          </a>
+          <a href="tel:+73912720555" class="btn-consult btn-consult--phone">
+            8 (391) 272-05-55
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Запрос цены и наличия -->
+  <div class="modal-backdrop" id="requestModal" style="display: none;">
+    <div class="modal-window">
+      <button type="button" class="modal-close" id="modalCloseBtn">✕</button>
+      <div class="modal-header">
+        <div class="modal-badge">Запрос цены и наличия</div>
+        <h3 class="modal-title" id="modalPartTitle">Наименование детали</h3>
+        <div class="modal-meta" id="modalPartMeta">Артикул: — | Код: —</div>
+      </div>
+      <div class="modal-body">
+        <p class="modal-descr">
+          Эта деталь числится в наличии на складе в Красноярске. Мы уточним актуальную цену и забронируем её за вами:
+        </p>
+        <div class="modal-direct-actions">
+          <a id="modalTgLink" href="https://t.me/Mirmotorov24" target="_blank" rel="noopener" class="direct-btn direct-btn--tg">
+            Узнать цену в Telegram
+          </a>
+          <a href="tel:+73912720555" class="direct-btn direct-btn--phone">
+            Позвонить: 8 (391) 272-05-55
+          </a>
+        </div>
+        <div class="modal-or">или оставьте номер телефона, мы перезвоним:</div>
+        <form id="modalCallbackForm" class="modal-form">
+          <input type="hidden" id="modalFormPart" name="part_info" value="" />
+          <div class="form-row">
+            <input type="text" name="name" required placeholder="Ваше имя" class="modal-input" />
+            <input type="tel" name="phone" required placeholder="Телефон +7 (___) ___-__-__" class="modal-input" />
+          </div>
+          <button type="submit" class="modal-submit-btn">Отправить запрос менеджеру</button>
+          <div id="modalSuccessMsg" class="modal-success" style="display:none;">
+            ✓ Запрос отправлен! Мы свяжемся с вами в течение 10 минут.
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ФОТО И ВЗРЫВ-СХЕМЫ -->
+  <div class="modal-backdrop" id="photoModal" style="display: none;">
+    <div class="modal-window modal-window--photo">
+      <button type="button" class="modal-close" id="photoModalCloseBtn">✕</button>
+      <div class="modal-badge">Схема и фото детали</div>
+      <h3 class="modal-title" id="photoModalTitle">Фотографии детали</h3>
+      <div id="photoModalGallery" class="photo-gallery-wrap"></div>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .parts-page {
+    background-color: #f8fafc;
+    min-height: 80vh;
+    padding-bottom: 3rem;
+  }
+  .breadcrumb {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-main, sans-serif);
+  }
+  .breadcrumb a {
+    color: #0f172a;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .breadcrumb a:hover {
+    color: var(--brand-red, #ED3333);
+  }
+
+  /* Header */
+  .parts-header {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  }
+  .parts-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+    font-family: var(--font-main, sans-serif);
+  }
+  .parts-subtitle {
+    font-size: 1.05rem;
+    color: #475569;
+    margin: 0 0 1.5rem;
+    line-height: 1.5;
+  }
+  .parts-subtitle strong {
+    color: #0f172a;
+  }
+
+  /* Search */
+  .parts-search-bar {
+    max-width: 900px;
+  }
+  .search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+  .parts-search-input {
+    width: 100%;
+    padding: 0.95rem 2.8rem 0.95rem 3rem;
+    font-size: 1.05rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    font-family: var(--font-main, sans-serif);
+  }
+  .parts-search-input:focus {
+    border-color: var(--brand-red, #ED3333);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(237, 51, 51, 0.12);
+  }
+  .parts-clear-btn {
+    position: absolute;
+    right: 0.8rem;
+    background: #e2e8f0;
+    border: none;
+    color: #475569;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+  .parts-clear-btn:hover {
+    background: #cbd5e1;
+    color: #0f172a;
+  }
+  .search-tip {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 0.5rem;
+  }
+  .tip-link {
+    color: var(--brand-red, #ED3333);
+    cursor: pointer;
+    text-decoration: underline;
+    margin-right: 0.3rem;
+  }
+  .tip-link:hover {
+    color: #dc2626;
+  }
+
+  /* Filters */
+  .parts-filters-bar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .filters-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .filters-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-right: 0.25rem;
+  }
+  .brand-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .pill {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 0.4rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-main, sans-serif);
+  }
+  .pill:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .pill--active {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #0f172a !important;
+  }
+  .pill-badge {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.25);
+    padding: 0.1rem 0.4rem;
+    border-radius: 10px;
+  }
+  .pill--active .pill-badge {
+    background: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .more-brands-select {
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .filters-row-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  .price-type-filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .price-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #64748b;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .price-tab:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+  }
+  .price-tab--active {
+    background: #fee2e2 !important;
+    color: var(--brand-red, #ED3333) !important;
+    font-weight: 700;
+  }
+  .parts-counter {
+    font-size: 0.9rem;
+    color: #64748b;
+  }
+  .parts-counter strong {
+    color: #0f172a;
+  }
+
+  /* Table */
+  .parts-table-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow-x: auto;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    margin-bottom: 2rem;
+  }
+  .parts-table-header {
+    display: grid;
+    grid-template-columns: 160px 120px minmax(280px, 1fr) 150px 150px 140px;
+    column-gap: 16px;
+    background: #f8fafc;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 0.95rem 1.4rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    min-width: 1050px;
+  }
+  .parts-list {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.part-row) {
+    display: grid;
+    grid-template-columns: 160px 120px minmax(280px, 1fr) 150px 150px 140px;
+    column-gap: 16px;
+    align-items: center;
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.15s;
+    min-width: 1050px;
+  }
+  :global(.part-row:hover) {
+    background: #f8fafc;
+  }
+  :global(.part-row:last-child) {
+    border-bottom: none;
+  }
+
+  /* Row columns */
+  :global(.cell-article) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  :global(.oem-code) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  :global(.oem-code:hover) {
+    color: var(--brand-red, #ED3333);
+  }
+  :global(.code-1c) {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  :global(.cell-brand) {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #334155;
+  }
+  :global(.cell-brand span) {
+    background: #f1f5f9;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  :global(.cell-title) {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #0f172a;
+    padding-right: 0.5rem;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  :global(.part-title-link) {
+    color: #0f172a;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.15s;
+    cursor: pointer;
+  }
+  :global(.part-title-link:hover) {
+    color: var(--brand-red, #ED3333);
+    text-decoration: underline;
+  }
+  :global(.btn-part-photos) {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all 0.15s;
+  }
+  :global(.btn-part-photos:hover) {
+    background: #bae6fd;
+    color: #0284c7;
+  }
+  .modal-window--photo {
+    max-width: 720px;
+  }
+  :global(.photo-gallery-wrap) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  :global(.gallery-img-card) {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  :global(.gallery-img-card img) {
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    background: #fff;
+    display: block;
+  }
+  :global(.gallery-img-caption) {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+  }
+  :global(.cell-qty) {
+    display: flex;
+    align-items: center;
+  }
+  :global(.in-stock-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  :global(.in-stock-dot) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+  :global(.cell-price) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.price-value) {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+  :global(.price-request-badge) {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    display: inline-block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  /* Actions */
+  :global(.cell-action) {
+    display: flex;
+    justify-content: flex-end;
+  }
+  :global(.btn-add-cart) {
+    background: var(--brand-red, #ED3333);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  :global(.btn-add-cart:hover) {
+    background: #dc2626;
+    transform: translateY(-1px);
+  }
+  :global(.btn-add-cart.added) {
+    background: #16a34a;
+  }
+  :global(.btn-request-price) {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  :global(.btn-request-price:hover) {
+    background: #1e293b;
+    transform: translateY(-1px);
+  }
+
+  /* Empty state */
+  .parts-empty {
+    text-align: center;
+    padding: 4rem 1.5rem;
+  }
+  .parts-empty__icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  .parts-empty h3 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+  }
+  .parts-empty p {
+    color: #64748b;
+    max-width: 450px;
+    margin: 0 auto 1.5rem;
+    font-size: 0.95rem;
+  }
+  .btn-reset {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Pagination */
+  .pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  :global(.page-btn) {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  :global(.page-btn:hover:not(:disabled)) {
+    border-color: #0f172a;
+    color: #0f172a;
+  }
+  :global(.page-btn--active) {
+    background: var(--brand-red, #ED3333) !important;
+    border-color: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+  }
+  :global(.page-btn:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  :global(.page-dots) {
+    color: #94a3b8;
+    padding: 0 0.3rem;
+  }
+
+  /* Consultation Banner */
+  .parts-consult-banner {
+    background: #0f1423;
+    border: 1px solid #222a45;
+    border-radius: 16px;
+    padding: 2.2rem 2.5rem;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  }
+  .consult-content {
+    max-width: 650px;
+  }
+  .consult-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+    color: #ffffff !important;
+    letter-spacing: -0.01em;
+  }
+  .consult-desc {
+    font-size: 0.98rem;
+    color: #ffffff !important;
+    opacity: 0.95;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .consult-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn-consult {
+    padding: 0.75rem 1.4rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .btn-consult:hover {
+    transform: translateY(-2px);
+  }
+  .btn-consult--max {
+    background: #1e2638;
+    color: #ffffff !important;
+    border: 1px solid #374151;
+  }
+  .btn-consult--max:hover {
+    background: #28334b;
+    border-color: #4b5563;
+  }
+  .btn-icon-max {
+    border-radius: 4px;
+    display: block;
+  }
+  .btn-consult--tg {
+    background: #229ed9;
+    color: #ffffff !important;
+  }
+  .btn-consult--phone {
+    background: var(--brand-red, #ED3333);
+    color: #ffffff !important;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-window {
+    background: #ffffff;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 520px;
+    padding: 2rem;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    animation: modalPop 0.2s ease-out;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-close {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    background: #f1f5f9;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .modal-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: var(--brand-red, #ED3333);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.4rem;
+    line-height: 1.3;
+  }
+  .modal-meta {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1.2rem;
+    font-family: ui-monospace, monospace;
+  }
+  .modal-descr {
+    font-size: 0.92rem;
+    color: #334155;
+    margin-bottom: 1.2rem;
+    line-height: 1.45;
+  }
+  .modal-direct-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+  .direct-btn {
+    display: block;
+    text-align: center;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+  .direct-btn--tg {
+    background: #229ed9;
+    color: #fff;
+  }
+  .direct-btn--phone {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+  .direct-btn:hover {
+    opacity: 0.9;
+  }
+  .modal-or {
+    text-align: center;
+    font-size: 0.82rem;
+    color: #94a3b8;
+    margin-bottom: 0.8rem;
+    position: relative;
+  }
+  .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .modal-input {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .modal-input:focus {
+    border-color: var(--brand-red, #ED3333);
+  }
+  .modal-submit-btn {
+    background: var(--brand-red, #ED3333);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .modal-submit-btn:hover {
+    background: #dc2626;
+  }
+  .modal-success {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.8rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 992px) {
+    .parts-table-wrap {
+      overflow-x: hidden;
+      border-radius: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .parts-table-header {
+      display: none;
+    }
+    :global(.part-row) {
+      grid-template-columns: 1fr !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      gap: 0.6rem;
+      padding: 1rem;
+      position: relative;
+    }
+    :global(.cell-brand) {
+      order: 1;
+    }
+    :global(.cell-title) {
+      order: 2;
+      font-size: 1.05rem;
+      word-break: break-word;
+    }
+    :global(.cell-article) {
+      order: 3;
+    }
+    :global(.cell-qty) {
+      order: 4;
+    }
+    :global(.cell-price) {
+      order: 5;
+      margin-top: 0.25rem;
+    }
+    :global(.cell-action) {
+      order: 6;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      justify-content: stretch;
+      margin-top: 0.5rem;
+    }
+    :global(.btn-add-cart), :global(.btn-request-price) {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      justify-content: center;
+      text-align: center;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      white-space: normal;
+    }
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ clientPartsIndex }}>
+(function() {
+  const PAGE_SIZE = 40;
+  let currentPage = 1;
+  let currentBrand = 'ALL';
+  let currentPriceFilter = 'all'; // 'all' | 'with-price' | 'request-price'
+  let searchQuery = '';
+
+  const searchInput = document.getElementById('partsSearchInput');
+  const clearBtn = document.getElementById('partsClearBtn');
+  const listEl = document.getElementById('partsList');
+  const emptyEl = document.getElementById('partsEmpty');
+  const counterEl = document.getElementById('partsResultsCount');
+  const brandFiltersEl = document.getElementById('brandFilters');
+  const moreBrandsSelect = document.getElementById('moreBrandsSelect');
+  const priceTypeFiltersEl = document.getElementById('priceTypeFilters');
+  const resetBtn = document.getElementById('partsResetBtn');
+  const prevBtn = document.getElementById('prevPageBtn');
+  const nextBtn = document.getElementById('nextPageBtn');
+  const pagesListEl = document.getElementById('pagesList');
+  const paginationWrap = document.getElementById('paginationWrap');
+
+  // Modal elements
+  const modal = document.getElementById('requestModal');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const modalTitle = document.getElementById('modalPartTitle');
+  const modalMeta = document.getElementById('modalPartMeta');
+  const modalFormPart = document.getElementById('modalFormPart');
+  const modalTgLink = document.getElementById('modalTgLink');
+  const modalForm = document.getElementById('modalCallbackForm');
+  const modalSuccess = document.getElementById('modalSuccessMsg');
+
+  // Cart API
+  const CART_KEY = 'mm24_cart_v1';
+  function addToCart(part) {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const id = 'part_' + (part.c || part.a || part.t);
+      const existing = items.find(x => String(x.id) === String(id));
+      const stockLimit = Number(part.q || 99);
+      if (existing) {
+        const maxQ = Number(existing.maxQuantity || stockLimit);
+        if ((existing.quantity || 1) < maxQ) {
+          existing.quantity = (existing.quantity || 1) + 1;
+        }
+      } else {
+        items.push({
+          id,
+          title: part.t,
+          price: Number(part.p || 0),
+          quantity: 1,
+          maxQuantity: stockLimit,
+          article: part.a,
+          url: part.c ? `/parts/${part.c}` : '/parts',
+          photo: (part.ph && part.ph.length > 0) ? part.ph[0] : null
+        });
+      }
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+      window.dispatchEvent(new CustomEvent('mm24:cart-change'));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function filterData() {
+    const q = searchQuery.toLowerCase().trim();
+    return clientPartsIndex.filter(item => {
+      // Бренд
+      if (currentBrand !== 'ALL') {
+        const b = item.b || 'Другие бренды';
+        if (b !== currentBrand) return false;
+      }
+
+      // Тип цены
+      if (currentPriceFilter === 'with-price' && item.p === null) return false;
+      if (currentPriceFilter === 'request-price' && item.p !== null) return false;
+
+      // Поисковый запрос
+      if (q) {
+        const matchTitle = item.t.toLowerCase().includes(q);
+        const matchArticle = item.a.toLowerCase().includes(q);
+        const matchCode = item.c.toLowerCase().includes(q);
+        const matchBrand = item.b.toLowerCase().includes(q);
+        if (!matchTitle && !matchArticle && !matchCode && !matchBrand) return false;
+      }
+
+      return true;
+    });
+  }
+
+  function render() {
+    const filtered = filterData();
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    // Счётчик
+    if (counterEl) {
+      counterEl.innerHTML = `Найдено: <strong>${total.toLocaleString('ru-RU')}</strong> шт.`;
+    }
+
+    if (total === 0) {
+      if (listEl) listEl.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (paginationWrap) paginationWrap.style.display = 'none';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (paginationWrap) paginationWrap.style.display = totalPages > 1 ? 'flex' : 'none';
+
+    // Срез текущей страницы
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    let html = '';
+    for (let i = 0; i < pageItems.length; i++) {
+      const it = pageItems[i];
+      const hasPrice = it.p !== null && it.p > 0;
+      const formattedPrice = hasPrice ? Number(it.p).toLocaleString('ru-RU') + ' ₽' : '';
+      const encodedItem = encodeURIComponent(JSON.stringify(it));
+
+      html += `
+        <div class="part-row">
+          <div class="cell-article">
+            <a href="/parts/${it.c}" class="oem-code" title="Перейти к детали: ${it.a || it.c}">
+              ${it.a || '—'}
+            </a>
+            <span class="code-1c">Код: ${it.c}</span>
+          </div>
+
+          <div class="cell-brand">
+            <span>${it.b || 'Другие'}</span>
+          </div>
+
+          <div class="cell-title">
+            <a href="/parts/${it.c}" class="part-title-link" title="Перейти к детали">
+              ${it.t}
+            </a>
+            ${it.ph && it.ph.length > 0 ? `
+              <button type="button" class="btn-part-photos" data-photos="${encodeURIComponent(JSON.stringify(it.ph))}" data-title="${encodeURIComponent(it.t)}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Схема и фото (${it.ph.length})
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="cell-qty">
+            <span class="in-stock-badge">
+              <span class="in-stock-dot"></span>
+              В наличии: ${it.q} ${it.u}
+            </span>
+          </div>
+
+          <div class="cell-price">
+            ${hasPrice
+              ? `<span class="price-value">${formattedPrice}</span>`
+              : `<span class="price-request-badge">Цена по запросу</span>`
+            }
+          </div>
+
+          <div class="cell-action">
+            ${hasPrice
+              ? `<button type="button" class="btn-add-cart" data-item="${encodedItem}">
+                  В корзину
+                </button>`
+              : `<button type="button" class="btn-request-price" data-item="${encodedItem}">
+                  Узнать цену
+                </button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    if (listEl) listEl.innerHTML = html;
+
+    // Навешиваем слушатели на кнопки строк
+    bindRowButtons();
+
+    // Пагинация
+    renderPagination(totalPages);
+  }
+
+  function bindRowButtons() {
+    // В корзину
+    const cartBtns = listEl.querySelectorAll('.btn-add-cart');
+    cartBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        try {
+          const raw = this.getAttribute('data-item');
+          const item = JSON.parse(decodeURIComponent(raw));
+          addToCart(item);
+          const origText = this.textContent;
+          this.textContent = '✓ Добавлено';
+          this.classList.add('added');
+          setTimeout(() => {
+            this.textContent = origText;
+            this.classList.remove('added');
+          }, 1500);
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    });
+
+    // Фото / схема модалка
+    const photoBtns = listEl.querySelectorAll('.btn-part-photos');
+    photoBtns.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        try {
+          const phs = JSON.parse(decodeURIComponent(this.getAttribute('data-photos')));
+          const title = decodeURIComponent(this.getAttribute('data-title'));
+          openPhotoModal(phs, title);
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    });
+
+    // Узнать цену (модалка)
+    const reqBtns = listEl.querySelectorAll('.btn-request-price');
+    reqBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        try {
+          const raw = this.getAttribute('data-item');
+          const item = JSON.parse(decodeURIComponent(raw));
+          openModal(item);
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    });
+  }
+
+  function openModal(item) {
+    if (!modal) return;
+    if (modalTitle) modalTitle.textContent = item.t;
+    if (modalMeta) modalMeta.textContent = `Артикул: ${item.a || 'нет'} | Код: ${item.c} | Бренд: ${item.b}`;
+    if (modalFormPart) modalFormPart.value = `${item.t} (Арт: ${item.a || '-'}, Код: ${item.c}, Бренд: ${item.b})`;
+
+    // Ссылка на Telegram с готовым текстом
+    if (modalTgLink) {
+      const msg = encodeURIComponent(`Здравствуйте! Интересует цена и наличие запчасти:\n${item.t}\nАртикул: ${item.a || '-'}\nКод: ${item.c}`);
+      modalTgLink.href = `https://t.me/Mirmotorov24?text=${msg}`;
+    }
+
+    if (modalSuccess) modalSuccess.style.display = 'none';
+    if (modalForm) modalForm.reset();
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    if (modal) modal.style.display = 'none';
+  }
+
+  // Photo modal
+  const photoModal = document.getElementById('photoModal');
+  const photoCloseBtn = document.getElementById('photoModalCloseBtn');
+  const photoTitle = document.getElementById('photoModalTitle');
+  const photoGallery = document.getElementById('photoModalGallery');
+
+  function openPhotoModal(photos, title) {
+    if (!photoModal) return;
+    if (photoTitle) photoTitle.textContent = title;
+    if (photoGallery) {
+      photoGallery.innerHTML = photos.map((src, idx) => `
+        <div class="gallery-img-card">
+          <img src="${src}" alt="Фото ${idx + 1}" loading="lazy" />
+          <div class="gallery-img-caption">
+            ${idx === 0 ? 'Схема узла из каталога' : `Фото детали #${idx}`}
+          </div>
+        </div>
+      `).join('');
+    }
+    photoModal.style.display = 'flex';
+  }
+
+  function closePhotoModal() {
+    if (photoModal) photoModal.style.display = 'none';
+  }
+
+  if (photoCloseBtn) photoCloseBtn.addEventListener('click', closePhotoModal);
+  if (photoModal) {
+    photoModal.addEventListener('click', function(e) {
+      if (e.target === photoModal) closePhotoModal();
+    });
+  }
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  if (modalForm) {
+    modalForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(modalForm);
+      const payload = {
+        name: formData.get('name'),
+        phone: formData.get('phone'),
+        part: formData.get('part_info')
+      };
+      console.log('Запрос отправлен:', payload);
+      if (modalSuccess) modalSuccess.style.display = 'block';
+      setTimeout(closeModal, 2500);
+    });
+  }
+
+  function renderPagination(totalPages) {
+    if (!pagesListEl) return;
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    let html = '';
+    const maxVisible = 5;
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, start + maxVisible - 1);
+    if (end - start < maxVisible - 1) {
+      start = Math.max(1, end - maxVisible + 1);
+    }
+
+    if (start > 1) {
+      html += `<button type="button" class="page-btn" data-page="1">1</button>`;
+      if (start > 2) html += `<span class="page-dots">...</span>`;
+    }
+
+    for (let p = start; p <= end; p++) {
+      html += `<button type="button" class="page-btn ${p === currentPage ? 'page-btn--active' : ''}" data-page="${p}">${p}</button>`;
+    }
+
+    if (end < totalPages) {
+      if (end < totalPages - 1) html += `<span class="page-dots">...</span>`;
+      html += `<button type="button" class="page-btn" data-page="${totalPages}">${totalPages}</button>`;
+    }
+
+    pagesListEl.innerHTML = html;
+
+    const pageBtns = pagesListEl.querySelectorAll('.page-btn');
+    pageBtns.forEach(b => {
+      b.addEventListener('click', function() {
+        currentPage = Number(this.getAttribute('data-page'));
+        render();
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+      });
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function() {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function() {
+      currentPage++;
+      render();
+      window.scrollTo({ top: 300, behavior: 'smooth' });
+    });
+  }
+
+  // Поиск с debounce
+  let debounceTimer;
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      clearTimeout(debounceTimer);
+      searchQuery = this.value;
+      if (clearBtn) clearBtn.style.display = searchQuery ? 'block' : 'none';
+      debounceTimer = setTimeout(() => {
+        currentPage = 1;
+        render();
+      }, 200);
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function() {
+      if (searchInput) searchInput.value = '';
+      searchQuery = '';
+      this.style.display = 'none';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  // Быстрые подсказки
+  const tipLinks = document.querySelectorAll('.tip-link');
+  tipLinks.forEach(tip => {
+    tip.addEventListener('click', function() {
+      const q = this.getAttribute('data-search') || this.textContent;
+      if (searchInput) {
+        searchInput.value = q;
+        searchQuery = q;
+        if (clearBtn) clearBtn.style.display = 'block';
+        currentPage = 1;
+        render();
+      }
+    });
+  });
+
+  // Фильтры брендов
+  if (brandFiltersEl) {
+    brandFiltersEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      const b = btn.getAttribute('data-brand');
+      currentBrand = b;
+      brandFiltersEl.querySelectorAll('.pill').forEach(p => p.classList.remove('pill--active'));
+      btn.classList.add('pill--active');
+      if (moreBrandsSelect) moreBrandsSelect.value = '';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (moreBrandsSelect) {
+    moreBrandsSelect.addEventListener('change', function() {
+      if (this.value) {
+        currentBrand = this.value;
+        brandFiltersEl.querySelectorAll('.pill').forEach(p => p.classList.remove('pill--active'));
+        currentPage = 1;
+        render();
+      }
+    });
+  }
+
+  // Фильтры по цене
+  if (priceTypeFiltersEl) {
+    priceTypeFiltersEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.price-tab');
+      if (!btn) return;
+      currentPriceFilter = btn.getAttribute('data-price-filter');
+      priceTypeFiltersEl.querySelectorAll('.price-tab').forEach(t => t.classList.remove('price-tab--active'));
+      btn.classList.add('price-tab--active');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  // Сброс
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function() {
+      currentBrand = 'ALL';
+      currentPriceFilter = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+      brandFiltersEl.querySelectorAll('.pill').forEach(p => p.classList.remove('pill--active'));
+      const allPill = brandFiltersEl.querySelector('[data-brand="ALL"]');
+      if (allPill) allPill.classList.add('pill--active');
+      if (priceTypeFiltersEl) {
+        priceTypeFiltersEl.querySelectorAll('.price-tab').forEach(t => t.classList.remove('price-tab--active'));
+        const allPrice = priceTypeFiltersEl.querySelector('[data-price-filter="all"]');
+        if (allPrice) allPrice.classList.add('price-tab--active');
+      }
+      currentPage = 1;
+      render();
+    });
+  }
+
+  // URL параметры (?brand=YAMAHA или ?q=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const qParam = urlParams.get('q');
+  const bParam = urlParams.get('brand');
+  if (qParam && searchInput) {
+    searchInput.value = qParam;
+    searchQuery = qParam;
+    if (clearBtn) clearBtn.style.display = 'block';
+  }
+  if (bParam) {
+    currentBrand = bParam;
+    const pill = brandFiltersEl.querySelector(`[data-brand="${bParam}"]`);
+    if (pill) {
+      brandFiltersEl.querySelectorAll('.pill').forEach(p => p.classList.remove('pill--active'));
+      pill.classList.add('pill--active');
+    }
+  }
+
+  // Первый рендер
+  render();
+})();
+</script>

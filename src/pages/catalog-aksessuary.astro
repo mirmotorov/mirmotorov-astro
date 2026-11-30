@@ -1,6 +1,1115 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+import rawData from '../data/catalog/parts_and_accessories.json';
+
+import { classifyAccessoryItem } from '../utils/accessories-taxonomy.ts';
+
+// Фильтруем аксессуары, масла, расходники и экипировку (все, кроме основных запчастей)
+const accessoriesItems = rawData.filter((item: any) => item.section !== 'Запчасти');
+
+const clientAccIndex = accessoriesItems.map((item: any) => {
+  const cls = classifyAccessoryItem(item);
+  return {
+    c: item.code || '',
+    a: item.article || '',
+    t: item.title || '',
+    g: cls.catTitle,
+    cat: item.category || '',
+    q: item.quantity || 0,
+    p: item.price !== null ? item.price : null,
+    u: item.unit || 'шт'
+  };
+});
+
+// Группировка для бейджей фильтров
+const groupCounts: Record<string, number> = {};
+for (const it of clientAccIndex) {
+  groupCounts[it.g] = (groupCounts[it.g] || 0) + 1;
+}
+
+const GROUPS_ORDER = [
+  'Все',
+  'Квадроциклы',
+  'Снегоходы',
+  'Лодки и моторы',
+  'Расходники',
+  'Экипировка',
+  'Прицепы',
+  'Шины и диски',
+  'Лебедки'
+];
+
+const seoTitle = 'Аксессуары и экипировка для мототехники — Мир Моторов Красноярск';
+const seoDescr = 'Каталог аксессуаров для квадроциклов, снегоходов, лодок: масла Motul и Yamalube, винты гребные, кофры, канистры, стекла, лебедки, свечи в наличии в Красноярске.';
 ---
-<Layout title="Аксессуары">
-  <h1>Аксессуары</h1>
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="acc-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <a href={u("/catalog")}>Каталог</a> /
+        <span>Аксессуары и экипировка</span>
+      </nav>
+
+      <!-- Шапка каталога -->
+      <header class="acc-header">
+        <div class="acc-header__info">
+          <h1 class="acc-title">Аксессуары, масла и расходники</h1>
+          <p class="acc-subtitle">
+            В наличии <strong>{accessoriesItems.length}</strong> проверенных товаров для оснащения вашей техники: оригинальные масла Yamalube и Motul, гребные винты, ветровые стекла, кофры, канистры и спасательные жилеты.
+          </p>
+        </div>
+
+        <div class="acc-search-box">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="accSearchInput"
+            class="acc-search-input"
+            placeholder="Поиск по аксессуарам (винт, масло, кофр, канистра, стекло, свеча...)"
+            autocomplete="off"
+          />
+          <button type="button" id="accClearBtn" class="acc-clear-btn" style="display:none;" title="Очистить">✕</button>
+        </div>
+      </header>
+
+      <!-- Навигация по группам -->
+      <div class="acc-nav-bar">
+        <div class="acc-nav-tabs" id="accGroupTabs">
+          <button type="button" class="acc-tab acc-tab--active" data-group="Все">
+            Все товары <span class="tab-badge">{accessoriesItems.length}</span>
+          </button>
+          {GROUPS_ORDER.slice(1).map(g => groupCounts[g] ? (
+            <button type="button" class="acc-tab" data-group={g}>
+              {g} <span class="tab-badge">{groupCounts[g]}</span>
+            </button>
+          ) : null)}
+        </div>
+
+        <div class="acc-status-row">
+          <div class="price-pills" id="accPricePills">
+            <button type="button" class="p-pill p-pill--active" data-pfilter="all">Все</button>
+            <button type="button" class="p-pill" data-pfilter="with-price">С ценой (в корзину)</button>
+            <button type="button" class="p-pill" data-pfilter="request-price">Цена по запросу</button>
+          </div>
+          <div class="acc-counter" id="accCounter">
+            Показано: <strong>{accessoriesItems.length}</strong> товаров
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка карточек -->
+      <div class="acc-grid" id="accGrid">
+        <!-- Генерируется через JS -->
+      </div>
+
+      <!-- Состояние "не найдено" -->
+      <div class="acc-empty" id="accEmpty" style="display: none;">
+        <div class="acc-empty__icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        </div>
+        <h3>Товары не найдены</h3>
+        <p>Попробуйте выбрать другую категорию или изменить поисковый запрос.</p>
+        <button type="button" class="btn-reset-acc" id="accResetBtn">Показать все аксессуары</button>
+      </div>
+
+      <!-- Пагинация -->
+      <div class="acc-pagination" id="accPagination">
+        <button type="button" class="acc-page-btn" id="accPrevBtn" disabled>← Назад</button>
+        <div class="acc-pages-numbers" id="accPagesNumbers"></div>
+        <button type="button" class="acc-page-btn" id="accNextBtn">Вперед →</button>
+      </div>
+
+      <!-- Баннер доставки и помощи -->
+      <div class="acc-features">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="feature-text">
+            <h4>100% Оригинал</h4>
+            <p>Официальные поставки масел Yamalube, Motul и аксессуаров дилерских брендов.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div class="feature-text">
+            <h4>В наличии на складе</h4>
+            <p>Красноярск, пр. Металлургов 2р. Самовывоз или быстрая отправка по РФ.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div class="feature-text">
+            <h4>Помощь в подборе</h4>
+            <p>Позвоните <a href="tel:+73912720555">8 (391) 272-05-55</a> — проконсультируем по совместимости.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно запроса цены -->
+  <div class="acc-modal-backdrop" id="accRequestModal" style="display: none;">
+    <div class="acc-modal-window">
+      <button type="button" class="acc-modal-close" id="accModalCloseBtn">✕</button>
+      <div class="acc-modal-badge">Запрос цены и резерв</div>
+      <h3 class="acc-modal-title" id="accModalTitle">Наименование товара</h3>
+      <div class="acc-modal-meta" id="accModalMeta">Код: —</div>
+      
+      <p class="acc-modal-desc">
+        Товар в наличии на складе в Красноярске. Вы можете сразу уточнить цену в мессенджере или оставить телефон:
+      </p>
+
+      <div class="acc-modal-links">
+        <a id="accModalTg" href="https://t.me/Mirmotorov24" target="_blank" rel="noopener" class="acc-direct-btn acc-direct-btn--tg">
+          Написать в Telegram
+        </a>
+        <a href="tel:+73912720555" class="acc-direct-btn acc-direct-btn--phone">
+          Позвонить 8 (391) 272-05-55
+        </a>
+      </div>
+
+      <form id="accModalForm" class="acc-modal-form">
+        <input type="hidden" id="accModalHiddenPart" name="part_info" value="" />
+        <input type="text" name="name" required placeholder="Ваше имя" class="acc-modal-input" />
+        <input type="tel" name="phone" required placeholder="Телефон для связи" class="acc-modal-input" />
+        <button type="submit" class="acc-modal-submit">Запросить стоимость</button>
+        <div id="accModalSuccess" class="acc-modal-success" style="display:none;">
+          ✅ Спасибо! Мы скоро свяжемся с вами.
+        </div>
+      </form>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .acc-page {
+    background-color: #f8fafc;
+    min-height: 80vh;
+    padding-bottom: 3.5rem;
+  }
+  .breadcrumb {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-main, sans-serif);
+  }
+  .breadcrumb a {
+    color: #0f172a;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .breadcrumb a:hover {
+    color: var(--brand-red, #ED3333);
+  }
+
+  /* Header */
+  .acc-header {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2.2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  }
+  .acc-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+    font-family: var(--font-main, sans-serif);
+  }
+  .acc-subtitle {
+    font-size: 1.05rem;
+    color: #475569;
+    margin: 0 0 1.5rem;
+    line-height: 1.55;
+    max-width: 900px;
+  }
+  .acc-subtitle strong {
+    color: #0f172a;
+  }
+
+  .acc-search-box {
+    position: relative;
+    max-width: 800px;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+  .acc-search-input {
+    width: 100%;
+    padding: 0.95rem 2.8rem 0.95rem 3rem;
+    font-size: 1.02rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.2s;
+    font-family: var(--font-main, sans-serif);
+  }
+  .acc-search-input:focus {
+    border-color: var(--brand-red, #ED3333);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(237, 51, 51, 0.12);
+  }
+  .acc-clear-btn {
+    position: absolute;
+    right: 0.8rem;
+    background: #e2e8f0;
+    border: none;
+    color: #475569;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Nav Tabs */
+  .acc-nav-bar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .acc-nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .acc-tab {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-main, sans-serif);
+  }
+  .acc-tab:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .acc-tab--active {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+  .tab-badge {
+    font-size: 0.75rem;
+    background: rgba(0, 0, 0, 0.08);
+    padding: 0.1rem 0.45rem;
+    border-radius: 8px;
+  }
+  .acc-tab--active .tab-badge {
+    background: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+
+  .acc-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  .price-pills {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .p-pill {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #64748b;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .p-pill:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .p-pill--active {
+    background: #0f172a !important;
+    color: #fff !important;
+  }
+  .acc-counter {
+    font-size: 0.9rem;
+    color: #64748b;
+  }
+  .acc-counter strong {
+    color: #0f172a;
+  }
+
+  /* Grid of cards */
+  .acc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  :global(.acc-card) {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  :global(.acc-card:hover) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+  }
+  :global(.acc-card-top) {
+    margin-bottom: 0.85rem;
+  }
+  :global(.acc-card-tags) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+  :global(.acc-group-tag) {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--brand-red, #ED3333);
+    background: #fee2e2;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+  }
+  :global(.acc-stock-tag) {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+  }
+  :global(.acc-card-title) {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+    margin: 0 0 0.5rem;
+  }
+  :global(.acc-card-meta) {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-family: ui-monospace, monospace;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  :global(.acc-card-bottom) {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  :global(.acc-price-block) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.acc-price-val) {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  :global(.acc-price-req) {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  :global(.acc-btn-cart) {
+    background: var(--brand-red, #ED3333);
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  :global(.acc-btn-cart:hover) {
+    background: #dc2626;
+  }
+  :global(.acc-btn-cart.added) {
+    background: #16a34a;
+  }
+  :global(.acc-btn-req) {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  :global(.acc-btn-req:hover) {
+    background: #1e293b;
+  }
+  :global(.acc-title-link) {
+    color: #0f172a;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  :global(.acc-title-link:hover) {
+    color: var(--brand-red, #ED3333);
+  }
+  :global(.acc-loc-line) {
+    font-size: 0.74rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    margin-top: 0.35rem;
+  }
+  :global(.acc-btn-view) {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  :global(.acc-btn-view:hover) {
+    background: #e2e8f0;
+  }
+
+  /* Empty state */
+  .acc-empty {
+    text-align: center;
+    padding: 4rem 1.5rem;
+  }
+  .acc-empty__icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  .acc-empty h3 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+  }
+  .acc-empty p {
+    color: #64748b;
+    margin: 0 0 1.5rem;
+  }
+  .btn-reset-acc {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Pagination */
+  .acc-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+  :global(.acc-page-btn) {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  :global(.acc-page-btn:hover:not(:disabled)) {
+    border-color: #0f172a;
+    color: #0f172a;
+  }
+  :global(.acc-page-btn--active) {
+    background: var(--brand-red, #ED3333) !important;
+    border-color: var(--brand-red, #ED3333) !important;
+    color: #fff !important;
+  }
+  :global(.acc-page-btn:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  :global(.acc-dots) {
+    color: #94a3b8;
+    padding: 0 0.3rem;
+  }
+
+  /* Features */
+  .acc-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .feature-icon {
+    font-size: 2rem;
+    background: #f1f5f9;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .feature-text h4 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.3rem;
+  }
+  .feature-text p {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.45;
+  }
+  .feature-text a {
+    color: var(--brand-red, #ED3333);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  /* Modal */
+  .acc-modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .acc-modal-window {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 500px;
+    width: 100%;
+    padding: 2rem;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    animation: accPop 0.2s ease-out;
+  }
+  @keyframes accPop {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .acc-modal-close {
+    position: absolute;
+    top: 1.2rem; right: 1.2rem;
+    background: #f1f5f9;
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #475569;
+  }
+  .acc-modal-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: var(--brand-red, #ED3333);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+  .acc-modal-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.3rem;
+  }
+  .acc-modal-meta {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1rem;
+    font-family: ui-monospace, monospace;
+  }
+  .acc-modal-desc {
+    font-size: 0.92rem;
+    color: #334155;
+    margin-bottom: 1.2rem;
+    line-height: 1.45;
+  }
+  .acc-modal-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+  .acc-direct-btn {
+    display: block;
+    text-align: center;
+    padding: 0.75rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .acc-direct-btn--tg {
+    background: #229ed9;
+    color: #fff;
+  }
+  .acc-direct-btn--phone {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+  .acc-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .acc-modal-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .acc-modal-input:focus {
+    border-color: var(--brand-red, #ED3333);
+  }
+  .acc-modal-submit {
+    background: var(--brand-red, #ED3333);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .acc-modal-success {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.75rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
+</style>
+
+<script is:inline define:vars={{ clientAccIndex }}>
+(function() {
+  const PAGE_SIZE = 36;
+  let currentPage = 1;
+  let currentGroup = 'Все';
+  let currentPFilter = 'all'; // 'all' | 'with-price' | 'request-price'
+  let searchQuery = '';
+
+  const inputEl = document.getElementById('accSearchInput');
+  const clearEl = document.getElementById('accClearBtn');
+  const gridEl = document.getElementById('accGrid');
+  const emptyEl = document.getElementById('accEmpty');
+  const counterEl = document.getElementById('accCounter');
+  const tabsEl = document.getElementById('accGroupTabs');
+  const pFilterEl = document.getElementById('accPricePills');
+  const resetBtn = document.getElementById('accResetBtn');
+  const prevBtn = document.getElementById('accPrevBtn');
+  const nextBtn = document.getElementById('accNextBtn');
+  const pagesNumbersEl = document.getElementById('accPagesNumbers');
+  const paginationEl = document.getElementById('accPagination');
+
+  // Modal
+  const modal = document.getElementById('accRequestModal');
+  const modalClose = document.getElementById('accModalCloseBtn');
+  const modalTitle = document.getElementById('accModalTitle');
+  const modalMeta = document.getElementById('accModalMeta');
+  const modalHiddenPart = document.getElementById('accModalHiddenPart');
+  const modalTg = document.getElementById('accModalTg');
+  const modalForm = document.getElementById('accModalForm');
+  const modalSuccess = document.getElementById('accModalSuccess');
+
+  const CART_KEY = 'mm24_cart_v1';
+  function addToCart(item) {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const id = 'acc_' + (item.c || item.a || item.t);
+      const existing = items.find(x => String(x.id) === String(id));
+      const stockLimit = Number(item.q || 99);
+      if (existing) {
+        const maxQ = Number(existing.maxQuantity || stockLimit);
+        if ((existing.quantity || 1) < maxQ) {
+          existing.quantity = (existing.quantity || 1) + 1;
+        }
+      } else {
+        items.push({
+          id,
+          title: item.t,
+          price: Number(item.p || 0),
+          quantity: 1,
+          maxQuantity: stockLimit,
+          article: item.a,
+          url: item.c ? `/parts/${item.c}` : '/catalog-aksessuary',
+          photo: null
+        });
+      }
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+      window.dispatchEvent(new CustomEvent('mm24:cart-change'));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function filterData() {
+    const q = searchQuery.toLowerCase().trim();
+    return clientAccIndex.filter(it => {
+      if (currentGroup !== 'Все' && it.g !== currentGroup) return false;
+      if (currentPFilter === 'with-price' && it.p === null) return false;
+      if (currentPFilter === 'request-price' && it.p !== null) return false;
+
+      if (q) {
+        const mT = it.t.toLowerCase().includes(q);
+        const mA = it.a.toLowerCase().includes(q);
+        const mC = it.c.toLowerCase().includes(q);
+        const mG = it.g.toLowerCase().includes(q);
+        if (!mT && !mA && !mC && !mG) return false;
+      }
+      return true;
+    });
+  }
+
+  function render() {
+    const filtered = filterData();
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    if (counterEl) {
+      counterEl.innerHTML = `Показано: <strong>${total}</strong> товаров`;
+    }
+
+    if (total === 0) {
+      if (gridEl) gridEl.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (paginationEl) paginationEl.style.display = 'none';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (paginationEl) paginationEl.style.display = totalPages > 1 ? 'flex' : 'none';
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    let html = '';
+    for (let i = 0; i < pageItems.length; i++) {
+      const it = pageItems[i];
+      const hasPrice = it.p !== null && it.p > 0;
+      const formattedPrice = hasPrice ? Number(it.p).toLocaleString('ru-RU') + ' ₽' : '';
+      const encoded = encodeURIComponent(JSON.stringify(it));
+
+      const productUrl = `/parts/${encodeURIComponent(it.c)}`;
+
+      html += `
+        <div class="acc-card">
+          <div class="acc-card-top">
+            <div class="acc-card-tags">
+              <span class="acc-group-tag">${it.g}</span>
+              <span class="acc-stock-tag">В наличии: ${it.q} ${it.u}</span>
+            </div>
+            <h3 class="acc-card-title">
+              <a href="${productUrl}" class="acc-title-link">${it.t}</a>
+            </h3>
+            <div class="acc-card-meta">
+              ${it.a ? `<span>Арт: <b>${it.a}</b></span>` : ''}
+              <span>Код: ${it.c}</span>
+              <div class="acc-loc-line">Красноярск, пр. Металлургов 2р</div>
+            </div>
+          </div>
+
+          <div class="acc-card-bottom">
+            <div class="acc-price-block">
+              ${hasPrice
+                ? `<span class="acc-price-val">${formattedPrice}</span>`
+                : `<span class="acc-price-req">По запросу</span>`
+              }
+            </div>
+            ${hasPrice
+              ? `<button type="button" class="acc-btn-cart" data-item="${encoded}">В корзину</button>`
+              : `<a href="${productUrl}" class="acc-btn-view">Узнать цену</a>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    if (gridEl) gridEl.innerHTML = html;
+
+    // Кнопки карточек
+    gridEl.querySelectorAll('.acc-btn-cart').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = JSON.parse(decodeURIComponent(this.getAttribute('data-item')));
+        addToCart(item);
+        const orig = this.textContent;
+        this.textContent = '✓ В корзине';
+        this.classList.add('added');
+        setTimeout(() => {
+          this.textContent = orig;
+          this.classList.remove('added');
+        }, 1500);
+      });
+    });
+
+    gridEl.querySelectorAll('.acc-btn-req').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = JSON.parse(decodeURIComponent(this.getAttribute('data-item')));
+        openModal(item);
+      });
+    });
+
+    renderPagination(totalPages);
+  }
+
+  function openModal(item) {
+    if (!modal) return;
+    if (modalTitle) modalTitle.textContent = item.t;
+    if (modalMeta) modalMeta.textContent = `Код: ${item.c} | ${item.a ? 'Артикул: ' + item.a : 'Раздел: ' + item.g}`;
+    if (modalHiddenPart) modalHiddenPart.value = `${item.t} (Код: ${item.c}, Арт: ${item.a || '-'})`;
+
+    if (modalTg) {
+      const msg = encodeURIComponent(`Здравствуйте! Интересует цена и наличие аксессуара:\n${item.t}\nКод: ${item.c}\nАртикул: ${item.a || '-'}`);
+      modalTg.href = `https://t.me/Mirmotorov24?text=${msg}`;
+    }
+
+    if (modalSuccess) modalSuccess.style.display = 'none';
+    if (modalForm) modalForm.reset();
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    if (modal) modal.style.display = 'none';
+  }
+
+  if (modalClose) modalClose.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  if (modalForm) {
+    modalForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (modalSuccess) modalSuccess.style.display = 'block';
+      setTimeout(closeModal, 2500);
+    });
+  }
+
+  function renderPagination(totalPages) {
+    if (!pagesNumbersEl) return;
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    let html = '';
+    const maxVisible = 5;
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, start + maxVisible - 1);
+    if (end - start < maxVisible - 1) {
+      start = Math.max(1, end - maxVisible + 1);
+    }
+
+    if (start > 1) {
+      html += `<button type="button" class="acc-page-btn" data-page="1">1</button>`;
+      if (start > 2) html += `<span class="acc-dots">...</span>`;
+    }
+
+    for (let p = start; p <= end; p++) {
+      html += `<button type="button" class="acc-page-btn ${p === currentPage ? 'acc-page-btn--active' : ''}" data-page="${p}">${p}</button>`;
+    }
+
+    if (end < totalPages) {
+      if (end < totalPages - 1) html += `<span class="acc-dots">...</span>`;
+      html += `<button type="button" class="acc-page-btn" data-page="${totalPages}">${totalPages}</button>`;
+    }
+
+    pagesNumbersEl.innerHTML = html;
+    pagesNumbersEl.querySelectorAll('.acc-page-btn').forEach(b => {
+      b.addEventListener('click', function() {
+        currentPage = Number(this.getAttribute('data-page'));
+        render();
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+      });
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function() {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function() {
+      currentPage++;
+      render();
+      window.scrollTo({ top: 300, behavior: 'smooth' });
+    });
+  }
+
+  // Поиск
+  let debounce;
+  if (inputEl) {
+    inputEl.addEventListener('input', function() {
+      clearTimeout(debounce);
+      searchQuery = this.value;
+      if (clearEl) clearEl.style.display = searchQuery ? 'block' : 'none';
+      debounce = setTimeout(() => {
+        currentPage = 1;
+        render();
+      }, 200);
+    });
+  }
+
+  if (clearEl) {
+    clearEl.addEventListener('click', function() {
+      if (inputEl) inputEl.value = '';
+      searchQuery = '';
+      this.style.display = 'none';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  // Вкладки групп
+  if (tabsEl) {
+    tabsEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.acc-tab');
+      if (!btn) return;
+      currentGroup = btn.getAttribute('data-group');
+      tabsEl.querySelectorAll('.acc-tab').forEach(t => t.classList.remove('acc-tab--active'));
+      btn.classList.add('acc-tab--active');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  // Фильтр по цене
+  if (pFilterEl) {
+    pFilterEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.p-pill');
+      if (!btn) return;
+      currentPFilter = btn.getAttribute('data-pfilter');
+      pFilterEl.querySelectorAll('.p-pill').forEach(p => p.classList.remove('p-pill--active'));
+      btn.classList.add('p-pill--active');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  // Сброс
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function() {
+      currentGroup = 'Все';
+      currentPFilter = 'all';
+      searchQuery = '';
+      if (inputEl) inputEl.value = '';
+      if (clearEl) clearEl.style.display = 'none';
+      tabsEl.querySelectorAll('.acc-tab').forEach(t => t.classList.remove('acc-tab--active'));
+      const allTab = tabsEl.querySelector('[data-group="Все"]');
+      if (allTab) allTab.classList.add('acc-tab--active');
+      pFilterEl.querySelectorAll('.p-pill').forEach(p => p.classList.remove('p-pill--active'));
+      const allPill = pFilterEl.querySelector('[data-pfilter="all"]');
+      if (allPill) allPill.classList.add('p-pill--active');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>

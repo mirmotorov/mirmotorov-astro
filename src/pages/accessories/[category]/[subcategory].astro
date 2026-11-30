@@ -1,0 +1,597 @@
+---
+// src/pages/accessories/[category]/[subcategory].astro
+import Layout from '../../../layouts/Layout.astro';
+import { u } from '../../../utils/urls.ts';
+import { ACCESSORY_CATEGORIES, getAllAccessoryItems } from '../../../utils/accessories-taxonomy.ts';
+
+export function getStaticPaths() {
+  const paths: any[] = [];
+  for (const cat of ACCESSORY_CATEGORIES) {
+    for (const sub of cat.subcategories) {
+      paths.push({
+        params: { category: cat.slug, subcategory: sub.slug },
+        props: { category: cat, subcategory: sub }
+      });
+    }
+  }
+  return paths;
+}
+
+const { category, subcategory } = Astro.props;
+const allItems = getAllAccessoryItems();
+const subcategoryItems = allItems.filter(item => item.categorySlug === category.slug && item.subSlug === subcategory.slug);
+
+// Все подкатегории текущей категории для быстрого переключения
+const siblingSubs = category.subcategories;
+
+const seoTitle = `${subcategory.title} (${category.title}) купить в Красноярске | Мир Моторов`;
+const seoDescr = `${subcategory.title} для раздела ${category.title} в наличии на складе в Красноярске (пр. Металлургов 2р). Гарантия, доставка по РФ, официальный дилер.`;
+---
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="sub-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <a href={u("/catalog")}>Каталог</a> /
+        <a href={u("/accessories")}>Аксессуары</a> /
+        <a href={u(`/accessories/${category.slug}`)}>{category.title}</a> /
+        <span>{subcategory.title}</span>
+      </nav>
+
+      <!-- Шапка подкатегории -->
+      <header class="sub-head">
+        <h1 class="sub-h1">{subcategory.title}</h1>
+        <p class="sub-lead">
+          Раздел: <a href={u(`/accessories/${category.slug}`)} class="head-cat-link">{category.title}</a>. В наличии на складе в Красноярске (пр. Металлургов 2р): <strong>{subcategoryItems.length}</strong> позиций.
+        </p>
+
+        <!-- Переключалка соседних подкатегорий -->
+        <div class="sibling-strip">
+          <a href={u(`/accessories/${category.slug}`)} class="strip-pill">
+            Все {category.title.toLowerCase()}
+          </a>
+          {siblingSubs.map(s => (
+            <a
+              href={u(`/accessories/${category.slug}/${s.slug}`)}
+              class={`strip-pill ${s.slug === subcategory.slug ? 'strip-pill--active' : ''}`}
+            >
+              {s.title}
+            </a>
+          ))}
+        </div>
+      </header>
+
+      <!-- Товары подкатегории -->
+      <section class="sub-items-block">
+        <div class="block-controls">
+          <div class="price-filters" id="subPriceFilters">
+            <button type="button" class="pf-btn pf-btn--active" data-val="all">Все товары</button>
+            <button type="button" class="pf-btn" data-val="with-price">С ценой</button>
+            <button type="button" class="pf-btn" data-val="request">По запросу</button>
+          </div>
+          <div class="counter-text" id="subCounter">В наличии: {subcategoryItems.length} товаров</div>
+        </div>
+
+        {subcategoryItems.length > 0 ? (
+          <div class="sub-grid" id="subGrid">
+            <!-- Генерируется на клиенте для фильтрации -->
+          </div>
+        ) : (
+          <div class="empty-notice">
+            <h3>В данной подкатегории товары временно отсутствуют</h3>
+            <p>Вы можете посмотреть весь каталог раздела или уточнить наличие у менеджера.</p>
+            <a href={u(`/accessories/${category.slug}`)} class="btn-back-cat">Вернуться в {category.title}</a>
+          </div>
+        )}
+
+        <div class="pagination-sub" id="subPagination">
+          <button type="button" class="p-btn-nav" id="subPrevBtn" disabled>Назад</button>
+          <div class="p-nums-wrap" id="subPageNums"></div>
+          <button type="button" class="p-btn-nav" id="subNextBtn">Вперед</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .sub-page {
+    background-color: #f8fafc;
+    min-height: 85vh;
+    padding-bottom: 4rem;
+  }
+  .breadcrumb {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  .breadcrumb a {
+    color: #475569;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--brand-red, #ED3333);
+  }
+
+  .sub-head {
+    margin-bottom: 2rem;
+  }
+  .sub-h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+  }
+  .sub-lead {
+    font-size: 1rem;
+    color: #475569;
+    margin: 0 0 1.25rem;
+  }
+  .head-cat-link {
+    color: var(--brand-red, #ED3333);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .head-cat-link:hover {
+    text-decoration: underline;
+  }
+
+  .sibling-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+  }
+  .strip-pill {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .strip-pill:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #94a3b8;
+  }
+  .strip-pill--active {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+
+  .sub-items-block {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .block-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .counter-text {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .price-filters {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .pf-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .pf-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .pf-btn--active {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+
+  .sub-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.15rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 1200px) {
+    .sub-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    .sub-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 540px) {
+    .sub-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  :global(.sub-card) {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  :global(.sub-card:hover) {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transform: translateY(-2px);
+  }
+  :global(.sub-card-top) {
+    margin-bottom: 1rem;
+  }
+  :global(.sub-stock-badge) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #15803d;
+    margin-bottom: 0.45rem;
+    display: inline-block;
+  }
+  :global(.sub-title-link) {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    margin-bottom: 0.45rem;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  :global(.sub-title-link:hover) {
+    color: var(--brand-red, #ED3333);
+  }
+  :global(.sub-meta) {
+    font-size: 0.78rem;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  :global(.sub-meta b) {
+    color: #334155;
+  }
+  :global(.sub-loc) {
+    font-size: 0.74rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    margin-top: 0.4rem;
+  }
+  :global(.sub-card-bottom) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  :global(.sub-price-val) {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  :global(.sub-price-req) {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  :global(.sub-btn-cart) {
+    background: var(--brand-red, #ED3333);
+    color: #ffffff;
+    border: none;
+    padding: 0.6rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  :global(.sub-btn-cart:hover) {
+    background: #dc2626;
+  }
+  :global(.sub-btn-view) {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  :global(.sub-btn-view:hover) {
+    background: #e2e8f0;
+  }
+
+  .empty-notice {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .empty-notice h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+  }
+  .empty-notice p {
+    color: #64748b;
+    margin: 0 0 1.2rem;
+  }
+  .btn-back-cat {
+    display: inline-block;
+    background: #0f172a;
+    color: #fff;
+    padding: 0.75rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pagination-sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .p-btn-nav {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .p-btn-nav:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .p-nums-wrap {
+    display: flex;
+    gap: 0.35rem;
+  }
+  :global(.sub-p-num) {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  :global(.sub-p-num--active) {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+</style>
+
+<script is:inline define:vars={{ subcategoryItems }}>
+(function() {
+  const PAGE_SIZE = 24;
+  let currentPage = 1;
+  let currentPFilter = 'all';
+
+  const gridEl = document.getElementById('subGrid');
+  const counterEl = document.getElementById('subCounter');
+  const pfEl = document.getElementById('subPriceFilters');
+  const prevBtn = document.getElementById('subPrevBtn');
+  const nextBtn = document.getElementById('subNextBtn');
+  const pageNumsEl = document.getElementById('subPageNums');
+  const pagBarEl = document.getElementById('subPagination');
+
+  const CART_KEY = 'mm24_cart_v1';
+  function addToCart(item) {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const id = 'part_' + item.code;
+      const existing = items.find(x => String(x.id) === String(id));
+      const stockLimit = Number(item.quantity || 99);
+      if (existing) {
+        const maxQ = Number(existing.maxQuantity || stockLimit);
+        if ((existing.quantity || 1) < maxQ) {
+          existing.quantity = (existing.quantity || 1) + 1;
+        }
+      } else {
+        items.push({
+          id,
+          title: item.title,
+          price: Number(item.price || 0),
+          quantity: 1,
+          maxQuantity: stockLimit,
+          article: item.article,
+          url: `/parts/${item.code}`,
+          photo: (item.photos && item.photos.length > 0) ? item.photos[0] : null
+        });
+      }
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+      window.dispatchEvent(new CustomEvent('mm24:cart-change'));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function filterData() {
+    return subcategoryItems.filter(it => {
+      if (currentPFilter === 'with-price' && (it.price === null || it.price <= 0)) return false;
+      if (currentPFilter === 'request' && it.price !== null && it.price > 0) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    if (!gridEl) return;
+    const filtered = filterData();
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    if (counterEl) {
+      counterEl.textContent = `В наличии: ${total} товаров`;
+    }
+
+    if (pagBarEl) pagBarEl.style.display = totalPages > 1 ? 'flex' : 'none';
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    let html = '';
+    for (let i = 0; i < pageItems.length; i++) {
+      const it = pageItems[i];
+      const hasPrice = it.price !== null && it.price > 0;
+      const formattedPrice = hasPrice ? Number(it.price).toLocaleString('ru-RU') + ' ₽' : '';
+      const encoded = encodeURIComponent(JSON.stringify(it));
+      const productUrl = `/parts/${encodeURIComponent(it.code)}`;
+
+      html += `
+        <div class="sub-card">
+          <div class="sub-card-top">
+            <span class="sub-stock-badge">В наличии: ${it.quantity} ${it.unit}</span>
+            <a href="${productUrl}" class="sub-title-link">${it.title}</a>
+            <div class="sub-meta">
+              ${it.article ? `<span>Артикул: <b>${it.article}</b></span>` : ''}
+              <span>Код товара: ${it.code}</span>
+              <div class="sub-loc">Красноярск, пр. Металлургов 2р</div>
+            </div>
+          </div>
+
+          <div class="sub-card-bottom">
+            <div class="sub-price-wrap">
+              ${hasPrice
+                ? `<span class="sub-price-val">${formattedPrice}</span>`
+                : `<span class="sub-price-req">По запросу</span>`
+              }
+            </div>
+            ${hasPrice
+              ? `<button type="button" class="sub-btn-cart" data-item="${encoded}">В корзину</button>`
+              : `<a href="${productUrl}" class="sub-btn-view">Узнать цену</a>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    gridEl.innerHTML = html;
+
+    gridEl.querySelectorAll('.sub-btn-cart').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = JSON.parse(decodeURIComponent(this.getAttribute('data-item')));
+        addToCart(item);
+        const orig = this.textContent;
+        this.textContent = '✓ В корзине';
+        setTimeout(() => {
+          this.textContent = orig;
+        }, 1500);
+      });
+    });
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    if (!pageNumsEl) return;
+    pageNumsEl.innerHTML = '';
+
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    const maxVisible = 5;
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      const b = document.createElement('button');
+      b.className = `sub-p-num ${p === currentPage ? 'sub-p-num--active' : ''}`;
+      b.textContent = p;
+      b.addEventListener('click', () => {
+        currentPage = p;
+        render();
+        window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+      });
+      pageNumsEl.appendChild(b);
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+        window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      currentPage++;
+      render();
+      window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+    });
+  }
+
+  if (pfEl) {
+    pfEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.pf-btn');
+      if (!btn) return;
+      pfEl.querySelectorAll('.pf-btn').forEach(b => b.classList.remove('pf-btn--active'));
+      btn.classList.add('pf-btn--active');
+      currentPFilter = btn.getAttribute('data-val');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>

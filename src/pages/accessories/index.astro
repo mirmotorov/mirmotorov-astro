@@ -1,0 +1,827 @@
+---
+// src/pages/accessories/index.astro
+import Layout from '../../layouts/Layout.astro';
+import { u } from '../../utils/urls.ts';
+import { ACCESSORY_CATEGORIES, getAllAccessoryItems } from '../../utils/accessories-taxonomy.ts';
+
+const allAccessories = getAllAccessoryItems();
+
+// Статистика по категориям
+const categoryCounts: Record<string, number> = {};
+const subcategoryCounts: Record<string, number> = {};
+
+for (const it of allAccessories) {
+  categoryCounts[it.categorySlug] = (categoryCounts[it.categorySlug] || 0) + 1;
+  const subKey = `${it.categorySlug}:${it.subSlug}`;
+  subcategoryCounts[subKey] = (subcategoryCounts[subKey] || 0) + 1;
+}
+
+const seoTitle = 'Аксессуары, масла и экипировка для мототехники — Мир Моторов Красноярск';
+const seoDescr = 'Каталог оригинальных аксессуаров для квадроциклов, лодок, моторов, снегоходов. Кофры, винты, масла Motul и Yamalube, ветровые стекла, канистры в наличии в Красноярске.';
+---
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="acc-main-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <a href={u("/catalog")}>Каталог</a> /
+        <span>Аксессуары и экипировка</span>
+      </nav>
+
+      <!-- Шапка -->
+      <header class="page-head">
+        <div class="page-head__info">
+          <h1 class="page-h1">Каталог аксессуаров, расходников и экипировки</h1>
+          <p class="page-lead">
+            В наличии <strong>{allAccessories.length}</strong> позиций на складе в Красноярске (пр. Металлургов 2р): аксессуары для квадроциклов, снегоходов, лодок и моторов, оригинальные масла Motul и Yamalube, свечи зажигания, аккумуляторы, экипировка, прицепы, шины и лебедки.
+          </p>
+        </div>
+
+        <div class="page-search-wrap">
+          <input
+            type="text"
+            id="accSearchInput"
+            class="search-input"
+            placeholder="Поиск по аксессуарам (винт, кофр, масло, свеча, аккумулятор, экипировка, лебедка, шины...)"
+            autocomplete="off"
+          />
+          <button type="button" id="accClearBtn" class="clear-btn" style="display:none;" title="Очистить">✕</button>
+        </div>
+      </header>
+
+      <!-- 1-й УРОВЕНЬ: Категории по видам техники и назначению -->
+      <section class="cat-grid-section">
+        <div class="section-badge">Основные категории</div>
+        <div class="category-cards-grid">
+          {ACCESSORY_CATEGORIES.map(cat => {
+            const count = categoryCounts[cat.slug] || 0;
+            return (
+              <div class="cat-card">
+                <div class="cat-card__header">
+                  <h2 class="cat-card__title">
+                    <a href={u(`/accessories/${cat.slug}`)}>{cat.title}</a>
+                  </h2>
+                  <span class="cat-card__count">{count} шт</span>
+                </div>
+                <p class="cat-card__desc">{cat.description}</p>
+                <div class="cat-card__subs">
+                  {cat.subcategories.slice(0, 8).map(sub => {
+                    const subCount = subcategoryCounts[`${cat.slug}:${sub.slug}`] || 0;
+                    return subCount > 0 ? (
+                      <a href={u(`/accessories/${cat.slug}/${sub.slug}`)} class="sub-link">
+                        {sub.title} <span class="sub-link__c">{subCount}</span>
+                      </a>
+                    ) : null;
+                  })}
+                </div>
+                <div class="cat-card__footer">
+                  <a href={u(`/accessories/${cat.slug}`)} class="btn-goto-cat">
+                    Смотреть раздел {cat.title}
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <!-- Каталог всех товаров с фильтрацией и ссылками на карточки -->
+      <section class="products-section">
+        <div class="products-header">
+          <div class="section-badge">Витрина товаров</div>
+          <div class="counter-text" id="accCounter">Показано: {allAccessories.length} товаров</div>
+        </div>
+
+        <div class="price-filter-bar">
+          <div class="p-filters" id="pFilterGroup">
+            <button type="button" class="p-btn p-btn--active" data-val="all">Все товары</button>
+            <button type="button" class="p-btn" data-val="with-price">С ценой (в наличии)</button>
+            <button type="button" class="p-btn" data-val="request">По запросу</button>
+          </div>
+        </div>
+
+        <div class="items-grid" id="itemsGrid">
+          <!-- Генерируется на клиенте для быстрого поиска и пагинации -->
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+          <h3>Товары не найдены</h3>
+          <p>Попробуйте скорректировать запрос или выберите нужный раздел техники выше.</p>
+          <button type="button" class="btn-reset" id="resetBtn">Сбросить поиск</button>
+        </div>
+
+        <div class="pagination-bar" id="paginationBar">
+          <button type="button" class="page-nav-btn" id="prevBtn" disabled>Назад</button>
+          <div class="page-nums" id="pageNums"></div>
+          <button type="button" class="page-nav-btn" id="nextBtn">Вперед</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .acc-main-page {
+    background-color: #f8fafc;
+    min-height: 85vh;
+    padding-bottom: 4rem;
+  }
+  .breadcrumb {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  .breadcrumb a {
+    color: #475569;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--brand-red, #ED3333);
+  }
+
+  .page-head {
+    margin-bottom: 2.2rem;
+  }
+  .page-h1 {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.6rem;
+  }
+  .page-lead {
+    font-size: 1rem;
+    color: #475569;
+    max-width: 880px;
+    line-height: 1.55;
+    margin: 0 0 1.4rem;
+  }
+  .page-lead strong {
+    color: #0f172a;
+  }
+
+  .page-search-wrap {
+    position: relative;
+    max-width: 820px;
+    display: flex;
+    align-items: center;
+  }
+  .search-input {
+    width: 100%;
+    padding: 0.95rem 2.8rem 0.95rem 1.1rem;
+    font-size: 1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .search-input:focus {
+    border-color: var(--brand-red, #ED3333);
+    box-shadow: 0 0 0 4px rgba(237, 51, 51, 0.12);
+  }
+  .clear-btn {
+    position: absolute;
+    right: 0.8rem;
+    background: #e2e8f0;
+    border: none;
+    color: #475569;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .section-badge {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    margin-bottom: 0.8rem;
+  }
+
+  /* Карточки разделов */
+  .cat-grid-section {
+    margin-bottom: 3rem;
+  }
+  .category-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 992px) {
+    .category-cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .category-cards-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .cat-card:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  .cat-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+  .cat-card__title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0;
+  }
+  .cat-card__title a {
+    color: #0f172a;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .cat-card__title a:hover {
+    color: var(--brand-red, #ED3333);
+  }
+  .cat-card__count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+  }
+  .cat-card__desc {
+    font-size: 0.88rem;
+    color: #64748b;
+    line-height: 1.45;
+    margin: 0 0 1rem;
+    flex: 1;
+  }
+  .cat-card__subs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.2rem;
+  }
+  .sub-link {
+    font-size: 0.8rem;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .sub-link:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .sub-link__c {
+    color: #94a3b8;
+    font-size: 0.72rem;
+  }
+  .btn-goto-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--brand-red, #ED3333);
+    text-decoration: none;
+  }
+  .btn-goto-cat:hover {
+    text-decoration: underline;
+  }
+
+  /* Витрина товаров */
+  .products-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .products-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .counter-text {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .price-filter-bar {
+    margin-bottom: 1.4rem;
+  }
+  .p-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .p-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .p-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .p-btn--active {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+
+  /* Сетка карточек */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.15rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 1200px) {
+    .items-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    .items-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 540px) {
+    .items-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  :global(.prod-card) {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  :global(.prod-card:hover) {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transform: translateY(-2px);
+  }
+  :global(.prod-card-top) {
+    margin-bottom: 1rem;
+  }
+  :global(.prod-tags) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+  :global(.tag-cat) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+  }
+  :global(.tag-stock) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #15803d;
+  }
+  :global(.prod-title-link) {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    margin-bottom: 0.45rem;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  :global(.prod-title-link:hover) {
+    color: var(--brand-red, #ED3333);
+  }
+  :global(.prod-meta) {
+    font-size: 0.78rem;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  :global(.prod-meta b) {
+    color: #334155;
+  }
+  :global(.prod-loc) {
+    font-size: 0.74rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    margin-top: 0.4rem;
+  }
+  :global(.prod-card-bottom) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  :global(.prod-price-val) {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  :global(.prod-price-req) {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  :global(.prod-btn-cart) {
+    background: var(--brand-red, #ED3333);
+    color: #ffffff;
+    border: none;
+    padding: 0.6rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  :global(.prod-btn-cart:hover) {
+    background: #dc2626;
+  }
+  :global(.prod-btn-view) {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  :global(.prod-btn-view:hover) {
+    background: #e2e8f0;
+  }
+
+  /* Пустое состояние */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+  }
+  .empty-state p {
+    color: #64748b;
+    margin: 0 0 1.2rem;
+  }
+  .btn-reset {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 0.75rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Пагинация */
+  .pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .page-nav-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .page-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .page-nums {
+    display: flex;
+    gap: 0.35rem;
+  }
+  :global(.page-num-btn) {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  :global(.page-num-btn--active) {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+</style>
+
+<script is:inline define:vars={{ allAccessories }}>
+(function() {
+  const PAGE_SIZE = 24;
+  let currentPage = 1;
+  let currentPFilter = 'all';
+  let searchQuery = '';
+
+  const inputEl = document.getElementById('accSearchInput');
+  const clearEl = document.getElementById('accClearBtn');
+  const gridEl = document.getElementById('itemsGrid');
+  const emptyEl = document.getElementById('emptyState');
+  const counterEl = document.getElementById('accCounter');
+  const pFilterEl = document.getElementById('pFilterGroup');
+  const resetBtn = document.getElementById('resetBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pageNumsEl = document.getElementById('pageNums');
+  const pagBarEl = document.getElementById('paginationBar');
+
+  const CART_KEY = 'mm24_cart_v1';
+  function addToCart(item) {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const id = 'part_' + item.code;
+      const existing = items.find(x => String(x.id) === String(id));
+      const stockLimit = Number(item.quantity || 99);
+      if (existing) {
+        const maxQ = Number(existing.maxQuantity || stockLimit);
+        if ((existing.quantity || 1) < maxQ) {
+          existing.quantity = (existing.quantity || 1) + 1;
+        }
+      } else {
+        items.push({
+          id,
+          title: item.title,
+          price: Number(item.price || 0),
+          quantity: 1,
+          maxQuantity: stockLimit,
+          article: item.article,
+          url: `/parts/${item.code}`,
+          photo: (item.photos && item.photos.length > 0) ? item.photos[0] : null
+        });
+      }
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+      window.dispatchEvent(new CustomEvent('mm24:cart-change'));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function filterData() {
+    const q = searchQuery.toLowerCase().trim();
+    return allAccessories.filter(it => {
+      if (currentPFilter === 'with-price' && (it.price === null || it.price <= 0)) return false;
+      if (currentPFilter === 'request' && it.price !== null && it.price > 0) return false;
+
+      if (q) {
+        const mT = it.title.toLowerCase().includes(q);
+        const mA = it.article.toLowerCase().includes(q);
+        const mC = it.code.toLowerCase().includes(q);
+        const mCat = it.categoryTitle.toLowerCase().includes(q);
+        const mSub = it.subTitle.toLowerCase().includes(q);
+        if (!mT && !mA && !mC && !mCat && !mSub) return false;
+      }
+      return true;
+    });
+  }
+
+  function render() {
+    const filtered = filterData();
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    if (counterEl) {
+      counterEl.textContent = `Показано: ${total} товаров`;
+    }
+
+    if (total === 0) {
+      if (gridEl) gridEl.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (pagBarEl) pagBarEl.style.display = 'none';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (pagBarEl) pagBarEl.style.display = totalPages > 1 ? 'flex' : 'none';
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    let html = '';
+    for (let i = 0; i < pageItems.length; i++) {
+      const it = pageItems[i];
+      const hasPrice = it.price !== null && it.price > 0;
+      const formattedPrice = hasPrice ? Number(it.price).toLocaleString('ru-RU') + ' ₽' : '';
+      const encoded = encodeURIComponent(JSON.stringify(it));
+      const productUrl = `/parts/${encodeURIComponent(it.code)}`;
+
+      html += `
+        <div class="prod-card">
+          <div class="prod-card-top">
+            <div class="prod-tags">
+              <span class="tag-cat">${it.categoryTitle}</span>
+              <span class="tag-stock">В наличии: ${it.quantity} ${it.unit}</span>
+            </div>
+            <a href="${productUrl}" class="prod-title-link">${it.title}</a>
+            <div class="prod-meta">
+              ${it.article ? `<span>Артикул: <b>${it.article}</b></span>` : ''}
+              <span>Код товара: ${it.code}</span>
+              <div class="prod-loc">Красноярск, пр. Металлургов 2р</div>
+            </div>
+          </div>
+
+          <div class="prod-card-bottom">
+            <div class="prod-price-wrap">
+              ${hasPrice
+                ? `<span class="prod-price-val">${formattedPrice}</span>`
+                : `<span class="prod-price-req">По запросу</span>`
+              }
+            </div>
+            ${hasPrice
+              ? `<button type="button" class="prod-btn-cart" data-item="${encoded}">В корзину</button>`
+              : `<a href="${productUrl}" class="prod-btn-view">Узнать цену</a>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    if (gridEl) gridEl.innerHTML = html;
+
+    gridEl.querySelectorAll('.prod-btn-cart').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = JSON.parse(decodeURIComponent(this.getAttribute('data-item')));
+        addToCart(item);
+        const orig = this.textContent;
+        this.textContent = '✓ В корзине';
+        setTimeout(() => {
+          this.textContent = orig;
+        }, 1500);
+      });
+    });
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    if (!pageNumsEl) return;
+    pageNumsEl.innerHTML = '';
+
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    const maxVisible = 5;
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      const b = document.createElement('button');
+      b.className = `page-num-btn ${p === currentPage ? 'page-num-btn--active' : ''}`;
+      b.textContent = p;
+      b.addEventListener('click', () => {
+        currentPage = p;
+        render();
+        window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+      });
+      pageNumsEl.appendChild(b);
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+        window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      currentPage++;
+      render();
+      window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+    });
+  }
+
+  if (inputEl) {
+    inputEl.addEventListener('input', function() {
+      searchQuery = this.value;
+      if (clearEl) clearEl.style.display = searchQuery ? 'flex' : 'none';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (clearEl) {
+    clearEl.addEventListener('click', () => {
+      if (inputEl) inputEl.value = '';
+      searchQuery = '';
+      clearEl.style.display = 'none';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (pFilterEl) {
+    pFilterEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.p-btn');
+      if (!btn) return;
+      pFilterEl.querySelectorAll('.p-btn').forEach(b => b.classList.remove('p-btn--active'));
+      btn.classList.add('p-btn--active');
+      currentPFilter = btn.getAttribute('data-val');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (inputEl) inputEl.value = '';
+      searchQuery = '';
+      currentPFilter = 'all';
+      if (pFilterEl) {
+        pFilterEl.querySelectorAll('.p-btn').forEach(b => b.classList.remove('p-btn--active'));
+        pFilterEl.querySelector('[data-val="all"]')?.classList.add('p-btn--active');
+      }
+      currentPage = 1;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>

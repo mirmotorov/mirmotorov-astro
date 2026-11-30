@@ -1,0 +1,592 @@
+---
+import { u } from '../utils/urls.ts';
+import Layout from '../layouts/Layout.astro';
+const TITLE = 'Корзина — Мир Моторов 24';
+const DESCR = 'Оформление заказа в Красноярске. Доставка, самовывоз, бронирование техники и аксессуаров.';
+---
+<Layout title={TITLE} description={DESCR}>
+  <div class="container container--py">
+    <nav class="breadcrumb">
+      <a href={u("/")}>Главная</a> /
+      <span>Корзина</span>
+    </nav>
+
+    <h1 class="page-h1">Корзина</h1>
+    <p class="subtitle-small">Проверьте список товаров и оформите заказ — менеджер свяжется с вами в течение 15 минут.</p>
+
+    {/* ===== EMPTY CART ===== */}
+    <div id="cartEmpty" class="empty" style="display:none;">
+      <h2>В корзине нет товаров</h2>
+      <p>Выберите технику или аксессуары в каталоге — они появятся здесь.</p>
+      <a class="btn-primary btn-primary--inline" href={u("/catalog")}>Перейти в каталог →</a>
+    </div>
+
+    {/* ===== FILLED CART ===== */}
+    <div id="cartWrap" style="display:none;">
+      <div class="cart-grid">
+        <div class="cart-list-wrap">
+          <div id="cartList" class="cart-list"></div>
+          <div class="cart-total-mobile">
+            <span>Итого:</span>
+            <b id="cartTotalMobile">0 ₽</b>
+          </div>
+        </div>
+
+        <aside class="checkout-card">
+          <div class="checkout__title">Оформление заказа</div>
+
+          <div class="checkout-row">
+            <span>Товаров:</span>
+            <b id="cartCount">0 шт.</b>
+          </div>
+          <div class="checkout-row checkout-row--total">
+            <span>Итого:</span>
+            <b id="cartTotal">0 ₽</b>
+          </div>
+
+          <div class="divider"></div>
+
+          <form id="checkoutForm" class="checkout-form" novalidate>
+            <label class="fld">
+              <span>ФИО *</span>
+              <input type="text" name="fio" required placeholder="Как вас зовут" autocomplete="name" />
+            </label>
+            <label class="fld">
+              <span>Телефон *</span>
+              <input type="tel" name="phone" required placeholder="+7 (___) ___-__-__" autocomplete="tel" />
+            </label>
+            <label class="fld">
+              <span>Комментарий</span>
+              <textarea name="comment" rows="3" placeholder="Удобное время звонка, адрес доставки, вопросы..."></textarea>
+            </label>
+
+            <label class="agree-fld">
+              <input type="checkbox" id="policyAgreeCheckbox" checked />
+              <span>Я согласен с <a href={u("/privacy")} target="_blank">политикой конфиденциальности</a></span>
+            </label>
+
+            <button type="submit" class="btn-primary btn-primary--full" disabled>
+              Оформить заказ
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+.container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+.container--py { padding-top: 1.5rem; padding-bottom: 3rem; }
+.breadcrumb { color: #6b7280; font-size: 0.9rem; padding: 0.8rem 0 0.6rem; }
+.breadcrumb a { color: #1f2937; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb span { color: #374151; }
+
+.page-h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #111827;
+  margin: 0.4rem 0 0.2rem;
+  font-family: var(--font-main);
+}
+.subtitle-small { color: #6b7280; font-size: 0.98rem; margin: 0 0 1.8rem; font-family: var(--font-main); }
+
+/* ===== Empty ===== */
+.empty {
+  padding: 4rem 2rem;
+  text-align: center;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px dashed #e5e7eb;
+}
+.empty__icon { font-size: 3.5rem; margin-bottom: 0.8rem; }
+.empty h2 { margin: 0 0 0.6rem; font-size: 1.5rem; font-weight: 800; color: #111827; font-family: var(--font-main); }
+.empty p { color: #6b7280; font-size: 1rem; margin-bottom: 1.3rem; font-family: var(--font-main); }
+
+.btn-primary {
+  background: #ED3333; color: #fff; border: none;
+  padding: 0.85rem 1.25rem; border-radius: 10px;
+  font-weight: 800; font-size: 0.98rem; cursor: pointer;
+  letter-spacing: 0.005em; transition: background 0.15s, transform 0.15s;
+  font-family: var(--font-main);
+}
+.btn-primary:hover { background: #d62a2a; transform: translateY(-1px); }
+.btn-primary--inline { display: inline-block; text-decoration: none; }
+.btn-primary--full { width: 100%; padding: 1rem; font-size: 1rem; }
+
+/* ===== Grid ===== */
+.cart-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 360px;
+  gap: 1.6rem;
+  align-items: start;
+}
+@media (max-width: 980px) { .cart-grid { grid-template-columns: 1fr; } }
+
+/* ===== Cart list ===== */
+.cart-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.cart-item {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto auto auto;
+  gap: 0.85rem;
+  align-items: center;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.cart-item:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.06); border-color: #fecaca; }
+.cart-item__img {
+  width: 50px; height: 50px;
+  border-radius: 8px; overflow: hidden;
+  background: #f9fafb;
+  border: 1px solid #f1f5f9;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.cart-item__img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cart-item__img .no-ph { color: #9ca3af; font-size: 0.65rem; text-align: center; line-height: 1.1; padding: 0.2rem; }
+
+.cart-item__info { min-width: 0; }
+.cart-item__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.25;
+  font-family: var(--font-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cart-item__title a { color: inherit; text-decoration: none; }
+.cart-item__title a:hover { color: #ED3333; text-decoration: underline; }
+.cart-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
+  color: #6b7280;
+  font-family: var(--font-main);
+}
+.cart-item__art { color: #9ca3af; }
+.cart-item__stock { color: #059669; font-weight: 600; }
+.cart-item__stock--warn { color: #d97706; }
+
+.cart-item__price {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #111827;
+  white-space: nowrap;
+  font-family: var(--font-main);
+  text-align: right;
+  padding: 0 0.2rem;
+}
+
+.qty {
+  display: inline-flex; align-items: center;
+  border: 1px solid #e5e7eb; border-radius: 8px;
+  overflow: hidden; background: #fff;
+  flex-shrink: 0;
+}
+.qty button {
+  width: 28px; height: 30px; border: 0;
+  background: #f3f4f6; color: #111827;
+  font-weight: 800; cursor: pointer; font-size: 1rem;
+  transition: background 0.12s;
+  font-family: var(--font-main);
+  display: flex; align-items: center; justify-content: center;
+}
+.qty button:hover:not(:disabled) { background: #fee2e2; color: #ED3333; }
+.qty button:disabled { opacity: 0.35; cursor: not-allowed; }
+.qty input {
+  width: 36px; height: 30px;
+  border: 0; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;
+  text-align: center; font-weight: 700; color: #111827;
+  background: #fff; outline: none; font-size: 0.88rem;
+  font-family: var(--font-main);
+  -moz-appearance: textfield;
+}
+.qty input::-webkit-outer-spin-button,
+.qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.cart-item__remove {
+  width: 30px; height: 30px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #ED3333;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+  flex-shrink: 0;
+}
+.cart-item__remove:hover { background: #ED3333; color: #fff; }
+
+.cart-total-mobile {
+  display: none;
+  margin-top: 0.9rem;
+  padding: 1rem 1.2rem;
+  background: #fff;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.cart-total-mobile b { color: #ED3333; font-size: 1.3rem; font-weight: 900; }
+
+@media (max-width: 680px) {
+  .cart-item {
+    grid-template-columns: 46px minmax(0, 1fr) auto auto auto;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem;
+  }
+  .cart-item__img { width: 46px; height: 46px; }
+  .cart-item__title { font-size: 0.84rem; }
+  .cart-item__price { font-size: 0.92rem; }
+  .qty button { width: 24px; height: 28px; }
+  .qty input { width: 28px; height: 28px; font-size: 0.82rem; }
+  .cart-item__remove { width: 28px; height: 28px; font-size: 0.9rem; }
+  .cart-total-mobile { display: flex; }
+}
+
+/* ===== Checkout ===== */
+.checkout-card {
+  position: sticky;
+  top: 1rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.4rem;
+  box-shadow: 0 6px 24px rgba(15,20,35,0.05);
+}
+.checkout__title {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #111827;
+  margin-bottom: 1rem;
+  font-family: var(--font-main);
+}
+.checkout-row {
+  display: flex; justify-content: space-between;
+  padding: 0.45rem 0;
+  color: #374151;
+  font-size: 0.95rem;
+  font-family: var(--font-main);
+}
+.checkout-row--total {
+  border-top: 1px dashed #e5e7eb;
+  padding-top: 0.8rem;
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #111827;
+}
+.checkout-row--total b { color: #ED3333; font-size: 1.35rem; font-weight: 900; }
+.divider { height: 1px; background: #e5e7eb; margin: 1rem 0 1.2rem; }
+
+.checkout-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.fld { display: flex; flex-direction: column; gap: 0.3rem; }
+.fld > span { font-size: 0.82rem; color: #374151; font-weight: 600; font-family: var(--font-main); }
+.fld input, .fld textarea {
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.95rem;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  font-family: var(--font-main);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fld textarea { resize: vertical; min-height: 90px; }
+.fld input:focus, .fld textarea:focus { border-color: #ED3333; box-shadow: 0 0 0 3px rgba(237,51,51,0.1); }
+.fld input:required::placeholder,
+.fld textarea::placeholder { color: #9ca3af; }
+
+.agree-fld {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: #4b5563;
+  margin: 0.2rem 0 0.4rem;
+  cursor: pointer;
+  line-height: 1.35;
+  font-family: var(--font-main);
+}
+.agree-fld input {
+  margin-top: 0.15rem;
+  cursor: pointer;
+  accent-color: #ED3333;
+}
+.agree-fld a {
+  color: #ED3333;
+  text-decoration: underline;
+}
+.agree-fld a:hover {
+  color: #b91c1c;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-primary:disabled:hover {
+  background: #ED3333;
+  transform: none;
+}
+</style>
+
+<script>
+(function(){
+  const CART_KEY = 'mm24_cart_v1';
+
+  /* ===== Cart API ===== */
+  function readCart() { try { const raw = localStorage.getItem(CART_KEY); if (!raw) return []; const a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch { return []; } }
+  function writeCart(items) { localStorage.setItem(CART_KEY, JSON.stringify(items)); window.dispatchEvent(new CustomEvent('mm24:cart-change')); }
+  function updateQty(id, qty) {
+    const items = readCart();
+    const i = items.findIndex(x => String(x.id) === String(id));
+    if (i < 0) return items;
+    const maxQ = Number(items[i].maxQuantity) || 99;
+    const n = Math.max(1, Math.min(maxQ, Number(qty) || 1));
+    items[i].quantity = n;
+    writeCart(items);
+    return items;
+  }
+  function removeItem(id) { const items = readCart().filter(x => String(x.id) !== String(id)); writeCart(items); return items; }
+  function clearCart() { writeCart([]); return []; }
+  function fmtRur(n) { return (n || 0) > 0 ? (n).toLocaleString('ru-RU') + ' ₽' : 'Цена уточняется'; }
+
+  /* ===== Elements ===== */
+  const els = {
+    empty: document.getElementById('cartEmpty'),
+    wrap: document.getElementById('cartWrap'),
+    list: document.getElementById('cartList'),
+    count: document.getElementById('cartCount'),
+    total: document.getElementById('cartTotal'),
+    totalMobile: document.getElementById('cartTotalMobile'),
+    form: document.getElementById('checkoutForm'),
+  };
+
+  const submitBtn = els.form ? els.form.querySelector('button[type="submit"]') as HTMLButtonElement | null : null;
+  const agreeCheck = document.getElementById('policyAgreeCheckbox') as HTMLInputElement | null;
+  const fioInput = els.form ? els.form.querySelector('[name="fio"]') as HTMLInputElement | null : null;
+  const phoneInput = els.form ? els.form.querySelector('[name="phone"]') as HTMLInputElement | null : null;
+
+  function updateSubmitState() {
+    if (!submitBtn) return;
+    const fioVal = (fioInput?.value || '').trim();
+    const phoneVal = (phoneInput?.value || '').replace(/\D/g, '');
+    const isAgree = agreeCheck ? agreeCheck.checked : false;
+    const cartHasItems = readCart().length > 0;
+
+    const isValid = cartHasItems && fioVal.length >= 2 && phoneVal.length >= 10 && isAgree;
+    submitBtn.disabled = !isValid;
+  }
+
+  fioInput?.addEventListener('input', updateSubmitState);
+  phoneInput?.addEventListener('input', updateSubmitState);
+  agreeCheck?.addEventListener('change', updateSubmitState);
+
+  function productUrl(it) {
+    if (!it) return '/catalog';
+    if (it.url) return it.url;
+    if (it.categorySlug && it.brandSlug && it.modelSlug) {
+      return '/catalog/' + it.categorySlug + '/' + it.brandSlug + '/' + it.modelSlug;
+    }
+    return '/catalog';
+  }
+
+  function render() {
+    const items = readCart();
+    if (items.length === 0) {
+      if (els.empty) els.empty.style.display = 'block';
+      if (els.wrap) els.wrap.style.display = 'none';
+      if (els.count) els.count.textContent = '0 шт.';
+      if (els.total) els.total.textContent = '0 ₽';
+      if (els.totalMobile) els.totalMobile.textContent = '0 ₽';
+      updateSubmitState();
+      return;
+    }
+    if (els.empty) els.empty.style.display = 'none';
+    if (els.wrap) els.wrap.style.display = 'block';
+
+    // Считаем сумму / кол-во
+    let count = 0, total = 0;
+    for (const it of items) {
+      count += Number(it.quantity) || 0;
+      total += (Number(it.price) || 0) * (Number(it.quantity) || 1);
+    }
+    if (els.count) els.count.textContent = count + ' шт.';
+    if (els.total) els.total.textContent = fmtRur(total);
+    if (els.totalMobile) els.totalMobile.textContent = fmtRur(total);
+
+    // Рендер списка в 1 аккуратную строчку
+    const html = items.map((it) => {
+      const url = productUrl(it);
+      const photo = it.photo;
+      const imgHtml = photo
+        ? '<img src="' + String(photo).replace(/"/g,'&quot;') + '" alt="" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\\\'no-ph\\\'>Фото<br>скоро</div>\'">'
+        : '<div class="no-ph">Фото<br>скоро</div>';
+      const maxQ = Number(it.maxQuantity) || 99;
+      const curQ = Number(it.quantity) || 1;
+      const isMax = curQ >= maxQ;
+      const isMin = curQ <= 1;
+      const stockMeta = (it.maxQuantity && it.maxQuantity < 99)
+        ? `<span class="cart-item__stock ${maxQ <= 2 ? 'cart-item__stock--warn' : ''}">Остаток: ${maxQ} шт.</span>`
+        : '';
+      return `
+        <div class="cart-item" data-id="${String(it.id).replace(/"/g,'&quot;')}">
+          <div class="cart-item__img">${imgHtml}</div>
+          <div class="cart-item__info">
+            <h3 class="cart-item__title"><a href="${url}">${it.title || 'Товар'}</a></h3>
+            <div class="cart-item__meta">
+              ${it.article ? `<span class="cart-item__art">Арт. ${String(it.article).replace(/"/g,'&quot;')}</span>` : ''}
+              ${stockMeta}
+            </div>
+          </div>
+          <div class="cart-item__price">${fmtRur(it.price || 0)}</div>
+          <div class="qty">
+            <button type="button" data-act="minus" aria-label="Уменьшить" ${isMin ? 'disabled' : ''}>−</button>
+            <input type="number" min="1" max="${maxQ}" value="${curQ}" data-act="qty" inputmode="numeric" />
+            <button type="button" data-act="plus" aria-label="Увеличить" ${isMax ? 'disabled' : ''}>+</button>
+          </div>
+          <button type="button" class="cart-item__remove" data-act="remove" aria-label="Удалить" title="Удалить из корзины">🗑</button>
+        </div>`;
+    }).join('');
+    if (els.list) els.list.innerHTML = html;
+
+    // Слушатели на +/-/удалить (с жестким контролем остатка)
+    if (els.list) {
+      els.list.querySelectorAll('.cart-item').forEach((rowEl) => {
+        const id = rowEl.getAttribute('data-id');
+        const minus = rowEl.querySelector('[data-act="minus"]');
+        const plus = rowEl.querySelector('[data-act="plus"]');
+        const qtyInput = rowEl.querySelector('[data-act="qty"]');
+        const remove = rowEl.querySelector('[data-act="remove"]');
+        minus?.addEventListener('click', () => {
+          const cur = readCart().find(x => String(x.id) === String(id));
+          const v = Math.max(1, (Number(cur?.quantity) || 1) - 1);
+          updateQty(id, v);
+        });
+        plus?.addEventListener('click', () => {
+          const cur = readCart().find(x => String(x.id) === String(id));
+          const maxQ = Number(cur?.maxQuantity) || 99;
+          const v = Math.min(maxQ, (Number(cur?.quantity) || 1) + 1);
+          updateQty(id, v);
+        });
+        qtyInput?.addEventListener('change', (ev) => {
+          const cur = readCart().find(x => String(x.id) === String(id));
+          const maxQ = Number(cur?.maxQuantity) || 99;
+          let v = Number((ev.target as HTMLInputElement).value) || 1;
+          v = Math.max(1, Math.min(maxQ, v));
+          (ev.target as HTMLInputElement).value = String(v);
+          updateQty(id, v);
+        });
+        qtyInput?.addEventListener('blur', (ev) => {
+          const cur = readCart().find(x => String(x.id) === String(id));
+          const maxQ = Number(cur?.maxQuantity) || 99;
+          let v = Number((ev.target as HTMLInputElement).value) || 1;
+          v = Math.max(1, Math.min(maxQ, v));
+          (ev.target as HTMLInputElement).value = String(v);
+          updateQty(id, v);
+        });
+        remove?.addEventListener('click', () => { removeItem(id); });
+      });
+    }
+
+    updateSubmitState();
+  }
+
+  /* ===== Form submit ===== */
+  if (els.form) {
+    els.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const items = readCart();
+      if (items.length === 0) { alert('Корзина пуста. Добавьте товары из каталога.'); return; }
+      const fd = new FormData(els.form!);
+      const fio = String(fd.get('fio') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const comment = String(fd.get('comment') || '').trim();
+
+      if (!fio || fio.length < 2) { alert('Пожалуйста, укажите ФИО (минимум 2 символа).'); fioInput?.focus(); return; }
+      if (!phone || phone.replace(/\D/g,'').length < 10) { alert('Введите корректный номер телефона (не менее 10 цифр).'); phoneInput?.focus(); return; }
+      if (agreeCheck && !agreeCheck.checked) { alert('Пожалуйста, подтвердите согласие с политикой конфиденциальности.'); agreeCheck.focus(); return; }
+
+      const originalBtnText = submitBtn?.textContent;
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ Оформляем заказ...'; }
+
+      let ok = false, errorMsg = '';
+      try {
+        const resp = await fetch('/api/send-booking.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            type: 'cart',
+            fio, phone, comment,
+            items: items.map(it => ({
+              title: it.title || '',
+              article: it.article || '',
+              price: Number(it.price) || 0,
+              quantity: Number(it.quantity) || 1,
+            })),
+          }),
+        });
+        const rawText = await resp.text();
+        let json = null;
+        try {
+          json = JSON.parse(rawText);
+        } catch (jsonErr) {
+          errorMsg = 'Ответ сервера не JSON:\n' + (rawText || '(пустой ответ)').slice(0, 500);
+        }
+        if (json) {
+          ok = !!json.ok;
+          if (!ok && json.error) errorMsg = String(json.error);
+        }
+      } catch (err) {
+        errorMsg = err && err.message ? 'Сетевая ошибка: ' + String(err.message) : 'Нет связи с сервером';
+      }
+
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
+
+      if (ok) {
+        alert('✅ Заказ успешно оформлен!\n\nНаш менеджер свяжется с вами в течение 15 минут в рабочее время для подтверждения заказа.\n\nСпасибо за покупку!');
+        clearCart();
+        if (els.form) els.form.reset();
+        if (agreeCheck) agreeCheck.checked = true;
+        updateSubmitState();
+      } else {
+        alert(
+          '⚠️ Заказ временно не может быть оформлен автоматически.\n\n' +
+          'Ошибка: ' + (errorMsg || 'сервер недоступен') + '\n\n' +
+          'Пожалуйста, позвоните нам по телефону:\n' +
+          '📞 8 (391) 272-05-55\n\n' +
+          'Мы примем и оформим ваш заказ лично!'
+        );
+        clearCart();
+        if (els.form) els.form.reset();
+        if (agreeCheck) agreeCheck.checked = true;
+        updateSubmitState();
+      }
+    });
+  }
+
+  /* ===== Init + reactivity ===== */
+  document.addEventListener('DOMContentLoaded', render);
+  window.addEventListener('mm24:cart-change', render);
+  window.addEventListener('storage', (e) => { if (e.key === CART_KEY) render(); });
+  setTimeout(render, 0);
+})();
+</script>

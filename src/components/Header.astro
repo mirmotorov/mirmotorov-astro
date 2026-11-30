@@ -1,7 +1,7 @@
 ---
 import vkIcon from '../assets/images/icon/vk.jpg';
 import maxIcon from '../assets/images/icon/max.jpg';
-import { u } from '../utils/_urls.astro';
+import { u } from '../utils/urls.ts';
 const currentPath = Astro.url.pathname;
 const isActive = (path) => currentPath === path ? 'active' : '';---
 
@@ -9,15 +9,30 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
   <header class="header">
     <div class="header__top">
       <a href={u("/")} class="header__logo">Мир моторов</a>
-      <form class="header__search" action="/search" method="get">
-        <input type="text" name="q" placeholder="Поиск по сайту..." class="search__input" />
-        <button type="submit" class="search__btn">Поиск</button>
-      </form>
+      <div class="header__search-wrap">
+        <form class="header__search" action={u("/search")} method="get" id="headerSearchForm">
+          <input
+            type="text"
+            name="q"
+            id="headerSearchInput"
+            placeholder="Поиск по сайту..."
+            class="search__input"
+            autocomplete="off"
+          />
+          <button type="submit" class="search__btn">Поиск</button>
+        </form>
+        <div class="search-dropdown" id="headerSearchDropdown" style="display: none;">
+          <div class="dropdown-results" id="dropdownResults"></div>
+          <a href={u("/search")} class="dropdown-all-link" id="dropdownAllLink">
+            Смотреть все результаты →
+          </a>
+        </div>
+      </div>
       <div class="header__actions">
-        <a href="https://vk.com/yourpage" class="action-icon action-icon--vk" target="_blank" rel="noopener" title="ВКонтакте" aria-label="ВКонтакте">
+        <a href="https://vk.com/mirmotorovstels" class="action-icon action-icon--vk" target="_blank" rel="noopener" title="ВКонтакте" aria-label="ВКонтакте">
           <img src={vkIcon.src} alt="ВКонтакте" width="40" height="40" />
         </a>
-        <a href="https://t.me/yourusername" class="action-icon action-icon--tg" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">
+        <a href="https://t.me/Mirmotorov24" class="action-icon action-icon--tg" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">
           <svg viewBox="0 0 48 48" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="tgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -29,25 +44,25 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
             <path d="M37.8 14.5L32.4 35.9c-.3 1.2-1 1.5-2.1.9l-6.3-4.7-3 2.8c-.3.3-.6.6-1.3.6l.5-6.5 11.9-10.9c.5-.5-.1-.8-.8-.3l-14.7 9.3-6.3-2c-1.3-.4-1.4-1.4.3-2L35.8 13c.8-.3 1.9.2 2 1.5z" fill="#ffffff"/>
           </svg>
         </a>
-        <a href="https://max.ru/yourid" class="action-icon action-icon--max" target="_blank" rel="noopener" title="MAX Мессенджер" aria-label="MAX Мессенджер">
+        <a href="https://max.ru/u/f9LHodD0cOJwxjTwFjiYGmw-7-IKUHrY51ckflv-5ztQpp_hbzETMyTMJIo" class="action-icon action-icon--max" target="_blank" rel="noopener" title="MAX Мессенджер" aria-label="MAX Мессенджер">
           <img src={maxIcon.src} alt="MAX Мессенджер" width="40" height="40" />
         </a>
         <a href={u("/cart")} class="header__cart action-icon" aria-label="Корзина" title="Корзина">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <svg class="cart-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5" fill="currentColor"></circle>
+            <circle cx="18" cy="20" r="1.5" fill="currentColor"></circle>
+            <path d="M1 2h3.5l2.6 12.2a1.8 1.8 0 0 0 1.8 1.4h9.8a1.8 1.8 0 0 0 1.8-1.4L22 6H5.2"></path>
+          </svg>
+          <span id="cartBadge" class="cart-badge" style="display:none;">0</span>
         </a>
-        <a href="tel:+73912720555" class="phone-text-btn" title="Позвонить нам сейчас">8 (391)&nbsp;272‑05‑55</a>
+        <a href="tel:+73912720555" class="phone-text-btn" title="Позвонить нам сейчас">8&nbsp;(391)&nbsp;272-05-55</a>
       </div>
     </div>
     <nav class="header__nav">
       <a href={u("/catalog")} class={`nav__btn nav__btn--catalog ${isActive('/catalog')}`}>Каталог</a>
-      <div class="nav__dropdown">
-        <button class="nav__link">Владельцам</button>
-        <div class="dropdown__content">
-          <a href={u("/tuning")}>Тюнинг</a>
-          <a href={u("/service")}>Сервис и ремонт</a>
-          <a href={u("/paper")}>Полезные статьи</a>
-        </div>
-      </div>
+      <a href={u("/parts")} class={`nav__link ${isActive('/parts')}`}>Запчасти</a>
+      <a href={u("/accessories")} class={`nav__link ${isActive('/accessories') || isActive('/catalog-aksessuary')}`}>Аксессуары</a>
+      <a href={u("/service")} class={`nav__link ${isActive('/service')}`}>Сервис и ремонт</a>
       <div class="nav__dropdown">
         <button class="nav__link">Покупателям</button>
         <div class="dropdown__content">
@@ -78,11 +93,139 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
   .header { background-color: var(--brand-dark); color: #ccc; font-family: var(--font-main); max-width: 1400px; margin: 0 auto; padding: 0 20px; }
   .header__top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; min-height: 62px; }
   .header__logo { font-size: 1.85rem; font-weight: 800; color: var(--brand-white); text-decoration: none; flex-shrink: 0; letter-spacing: -0.01em; }
-  .header__search { display: flex; flex: 1; margin: 0 20px; border: 2px solid var(--brand-border); border-radius: 10px; overflow: hidden; background: var(--brand-search); }
+  .header__search-wrap {
+    position: relative;
+    display: flex;
+    flex: 1;
+    margin: 0 20px;
+  }
+  .header__search {
+    display: flex;
+    width: 100%;
+    border: 2px solid var(--brand-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--brand-search);
+    transition: border-color 0.2s;
+  }
+  .header__search:focus-within {
+    border-color: var(--brand-red);
+  }
   .search__input { flex: 1; border: none; padding: 10px 16px; font-size: 1rem; background: var(--brand-search); color: var(--brand-white); outline: none; font-family: var(--font-main); }
   .search__input::placeholder { color: #9ca3af; }
   .search__btn { background: var(--brand-red); border: none; padding: 10px 20px; font-weight: 800; color: var(--brand-white); cursor: pointer; transition: background 0.2s; font-family: var(--font-main); font-size: 0.95rem; }
   .search__btn:hover { background: var(--brand-red-hover); }
+
+  /* Выпадающий список живого поиска */
+  .search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    border: 1px solid #cbd5e1;
+    z-index: 1000;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .dropdown-results {
+    max-height: 380px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.dropdown-item) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    text-decoration: none;
+    color: #0f1423;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.15s ease;
+  }
+  :global(.dropdown-item:hover) {
+    background: #f8fafc;
+  }
+  :global(.dropdown-thumb) {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    padding: 2px;
+  }
+  :global(.dropdown-thumb-ph) {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.1;
+  }
+  :global(.dropdown-info) {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  :global(.dropdown-title) {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0f1423;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(.dropdown-meta) {
+    font-size: 0.78rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(.dropdown-price) {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #0f1423;
+    white-space: nowrap;
+    text-align: right;
+    margin-left: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dropdown-empty) {
+    padding: 16px;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.92rem;
+  }
+  .dropdown-all-link {
+    display: block;
+    padding: 11px;
+    text-align: center;
+    background: #0f1423;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .dropdown-all-link:hover {
+    background: #ED3333;
+  }
   .header__actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; height: 100%; }
 
   /* ===== ИКОНКИ СОЦСЕТЕЙ: VK + TELEGRAM = ВЕКТОРНЫЕ SVG БЕЗ БЕЛОЙ ОКОЙМКИ! MAX = ВАША КАРТИНКА ===== */
@@ -118,15 +261,17 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
     align-items: center;
     justify-content: center;
     height: 40px;
-    padding: 0 1.05rem;
+    padding: 0 1.1rem;
     background: var(--brand-red);
     color: var(--brand-white);
     text-decoration: none;
     border-radius: 999px;
     font-size: 1.02rem;
     font-weight: 800;
-    letter-spacing: 0;
+    letter-spacing: -0.005em;
+    font-family: var(--font-main);
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
     transition: background 0.2s, transform 0.15s;
   }
   .phone-text-btn:hover {
@@ -135,15 +280,62 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
   }
   .phone-text-btn:active { transform: translateY(0); }
 
-  /* ===== КОРЗИНА: теперь перед телефоном, красный круг, БОЛЬШАЯ БЕЛАЯ КОРЗИНА (28px) ===== */
+  /* ===== КОРЗИНА: АККУРАТНЫЙ ЛАКОНИЧНЫЙ СТИЛЬ БЕЗ ЛИШНЕГО ГЛЯНЦА ===== */
   .header__cart.action-icon {
-    background: var(--brand-red);
+    width: 40px;
+    height: 40px;
+    background: var(--brand-red, #ED3333);
     color: var(--brand-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: visible !important; /* ВАЖНО: бейдж свободно выступает за пределы кружка */
+    position: relative;
+    border: none;
+    box-shadow: 0 2px 8px rgba(237, 51, 51, 0.35);
+    transition: background 0.15s, transform 0.15s;
   }
   .header__cart.action-icon:hover {
-    background: var(--brand-red-hover);
+    background: var(--brand-red-hover, #d62a2a);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(214, 42, 42, 0.45);
   }
-  .header__cart svg { stroke: var(--brand-white); width: 28px; height: 28px; }
+  .header__cart.action-icon:active {
+    transform: translateY(0);
+  }
+  .header__cart .cart-svg-icon {
+    width: 22px !important;
+    height: 22px !important;
+    display: block !important;
+    margin: 0 auto !important;
+    stroke: var(--brand-white);
+    color: var(--brand-white);
+    pointer-events: none;
+  }
+  .cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    background: #ffffff;
+    color: #ed3333;
+    border: 2px solid #ed3333;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    font-family: var(--font-main);
+    z-index: 20;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
 
   .header__nav { display: flex; align-items: center; gap: 5px; padding: 8px 0 12px; font-family: var(--font-main); }
 
@@ -168,11 +360,152 @@ const isActive = (path) => currentPath === path ? 'active' : '';---
   .dropdown__content a:hover { background: var(--brand-red); color: var(--brand-white); }
   @media (max-width: 768px) {
     .header__top { flex-wrap: wrap; padding: 10px 0; }
-    .header__search { order: 3; margin: 10px 0 0; flex-basis: 100%; }
+    .header__search-wrap { order: 3; margin: 10px 0 0; flex-basis: 100%; }
     .header__actions { gap: 8px; }
-    .action-icon, .header__cart { width: 36px; height: 36px; }
-    .header__cart svg { width: 24px; height: 24px; }
+    .action-icon { width: 36px; height: 36px; }
+    .header__cart.action-icon { width: 38px; height: 38px; overflow: visible !important; }
+    .header__cart .cart-svg-icon { width: 22px !important; height: 22px !important; }
+    .cart-badge { top: -6px; right: -6px; min-width: 20px; height: 20px; font-size: 0.68rem; }
     .phone-text-btn { font-size: 0.95rem; padding: 0 0.85rem; }
     .header__nav { flex-wrap: wrap; }
   }
 </style>
+
+<script>
+(function(){
+  const KEY = 'mm24_cart_v1';
+  function countItems() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return 0;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return 0;
+      let c = 0;
+      for (let i = 0; i < arr.length; i++) c += Number(arr[i].quantity || 0);
+      return c;
+    } catch { return 0; }
+  }
+  function updateBadge() {
+    const el = document.getElementById('cartBadge');
+    if (!el) return;
+    const n = countItems();
+    if (n <= 0) { el.style.display = 'none'; el.textContent = '0'; }
+    else { el.style.display = 'flex'; el.textContent = String(n > 99 ? '99+' : n); }
+  }
+  document.addEventListener('DOMContentLoaded', updateBadge);
+  window.addEventListener('mm24:cart-change', updateBadge);
+  window.addEventListener('storage', function(e){ if (e.key === KEY) updateBadge(); });
+  setTimeout(updateBadge, 0);
+
+  /* ===== Живой выпадающий поиск в шапке сайта ===== */
+  const searchInput = document.getElementById('headerSearchInput') as HTMLInputElement | null;
+  const searchDropdown = document.getElementById('headerSearchDropdown') as HTMLElement | null;
+  const dropdownResults = document.getElementById('dropdownResults') as HTMLElement | null;
+  const dropdownAllLink = document.getElementById('dropdownAllLink') as HTMLAnchorElement | null;
+  const searchWrap = document.querySelector('.header__search-wrap');
+
+  let hIndex: any[] | null = (window as any).__mmSearchIndex || null;
+  let isFetchingIndex = false;
+
+  function loadSearchIndex(cb?: (data: any[]) => void) {
+    if (hIndex && hIndex.length > 0) { if (cb) cb(hIndex); return; }
+    if ((window as any).__mmSearchIndex && (window as any).__mmSearchIndex.length > 0) {
+      hIndex = (window as any).__mmSearchIndex;
+      if (cb) cb(hIndex!);
+      return;
+    }
+    if (isFetchingIndex) {
+      setTimeout(() => loadSearchIndex(cb), 100);
+      return;
+    }
+    isFetchingIndex = true;
+    fetch('/search-index.json')
+      .then(r => r.json())
+      .then(data => {
+        hIndex = data;
+        (window as any).__mmSearchIndex = data;
+        isFetchingIndex = false;
+        if (cb) cb(hIndex!);
+      })
+      .catch(() => { isFetchingIndex = false; });
+  }
+
+  if (searchInput && searchDropdown && dropdownResults && dropdownAllLink) {
+    // Предзагрузка индекса при фокусе
+    searchInput.addEventListener('focus', () => loadSearchIndex());
+
+    let hDebounce: any = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(hDebounce);
+      hDebounce = setTimeout(handleLiveSearch, 150);
+    });
+
+    function formatP(num: number) {
+      if (!num || num === 0) return 'По запросу';
+      return Number(num).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function handleLiveSearch() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      if (q.length < 2) {
+        if (searchDropdown) searchDropdown.style.display = 'none';
+        return;
+      }
+
+      loadSearchIndex((index) => {
+        const words = q.split(/\s+/).filter(Boolean);
+        const matches: any[] = [];
+        for (let i = 0; i < index.length; i++) {
+          const it = index[i];
+          const target = (it.t + ' ' + (it.b || '') + ' ' + (it.a || '') + ' ' + (it.k || '') + ' ' + (it.c || '')).toLowerCase();
+          if (words.every(w => target.includes(w))) {
+            matches.push(it);
+          }
+        }
+
+        if (matches.length === 0) {
+          dropdownResults!.innerHTML = '<div class="dropdown-empty">По запросу ничего не найдено</div>';
+          dropdownAllLink!.href = '/search?q=' + encodeURIComponent(searchInput?.value || '');
+          dropdownAllLink!.textContent = 'Искать в каталоге →';
+          searchDropdown!.style.display = 'flex';
+          return;
+        }
+
+        // Берем до 6 товаров
+        const top6 = matches.slice(0, 6);
+        dropdownResults!.innerHTML = top6.map(item => `
+          <a href="${item.u}" class="dropdown-item">
+            ${item.img 
+              ? `<img src="${item.img}" alt="${item.t}" class="dropdown-thumb" loading="lazy" />` 
+              : `<div class="dropdown-thumb-ph">Фото</div>`
+            }
+            <div class="dropdown-info">
+              <span class="dropdown-title">${item.t}</span>
+              <span class="dropdown-meta">${item.c}${item.a ? ' • Арт: ' + item.a : ''}</span>
+            </div>
+            <span class="dropdown-price">${formatP(item.p)}</span>
+          </a>
+        `).join('');
+
+        dropdownAllLink!.href = '/search?q=' + encodeURIComponent(searchInput?.value || '');
+        dropdownAllLink!.textContent = `Смотреть все результаты (${matches.length}) →`;
+        searchDropdown!.style.display = 'flex';
+      });
+    }
+
+    // Закрытие при клике снаружи
+    document.addEventListener('click', (e) => {
+      if (searchWrap && !searchWrap.contains(e.target as Node)) {
+        searchDropdown.style.display = 'none';
+      }
+    });
+
+    // Закрытие по Escape
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        searchDropdown.style.display = 'none';
+      }
+    });
+  }
+})();
+</script>

@@ -1,32 +1,163 @@
 ---
+import { Image } from 'astro:assets';
+
+// Автоматический поиск любых картинок сертификатов в папке:
+const certImports = import.meta.glob<{ default: ImageMetadata }>('../assets/images/certificates/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', { eager: true });
+const certList = Object.values(certImports).map(mod => mod.default);
 ---
+
 <section class="certificates">
   <div class="certificates__container">
-    <div class="cert-placeholder">Сертификат 1</div>
-    <div class="cert-placeholder">Сертификат 2</div>
+    <div class="certificates__head">
+      <span class="certificates__eyebrow">Официальный статус</span>
+      <h2 class="certificates__title">Сертификаты дилера</h2>
+      <p class="certificates__sub">Подтвержденные полномочия официального дилера мототехники, запчастей и экипировки</p>
+    </div>
+
+    {certList.length > 0 ? (
+      <div class="certificates__grid">
+        {certList.map((cert, idx) => (
+          <a href={cert.src} target="_blank" rel="noopener" class="cert-card" title="Нажмите, чтобы открыть в полном размере">
+            <div class="cert-card__img-wrap">
+              <Image
+                src={cert}
+                alt={`Сертификат официального дилера ${idx + 1}`}
+                class="cert-card__img"
+                loading="lazy"
+              />
+            </div>
+            <span class="cert-card__zoom">Открыть сертификат</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="certificates__grid certificates__grid--empty">
+        <div class="cert-placeholder">
+          <strong>Сертификат 1</strong>
+          <small>Положите файл в папку certificates</small>
+        </div>
+        <div class="cert-placeholder">
+          <strong>Сертификат 2</strong>
+          <small>Положите файл в папку certificates</small>
+        </div>
+      </div>
+    )}
   </div>
 </section>
 
 <style>
   .certificates {
-    background: #fff;
-    padding: 2rem 1rem;
+    background: #f8fafc;
+    padding: 3.5rem 1rem;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
   }
   .certificates__container {
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    max-width: 800px;
+    max-width: 1100px;
     margin: 0 auto;
   }
-  .cert-placeholder {
-    width: 200px;
-    height: 140px;
-    background: #eee;
+  .certificates__head {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .certificates__eyebrow {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: rgba(237, 51, 51, 0.1);
+    color: #ED3333;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .certificates__title {
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    font-weight: 800;
+    color: #0f1423;
+    margin: 0 0 0.5rem;
+  }
+  .certificates__sub {
+    color: #64748b;
+    font-size: 0.98rem;
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  .certificates__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.8rem;
+  }
+  .cert-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.75rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+    max-width: 280px;
+    width: 100%;
+  }
+  .cert-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+    border-color: #ED3333;
+  }
+  .cert-card__img-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1.414;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f1f5f9;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #999;
-    border-radius: 4px;
+  }
+  .cert-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .cert-card:hover .cert-card__img {
+    transform: scale(1.02);
+  }
+  .cert-card__zoom {
+    margin-top: 0.65rem;
+    font-size: 0.85rem;
+    color: #ED3333;
+    font-weight: 700;
+  }
+  .cert-placeholder {
+    width: 240px;
+    min-height: 200px;
+    background: #ffffff;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    color: #64748b;
+    gap: 0.4rem;
+  }
+  .cert-placeholder strong {
+    color: #1e293b;
+    font-size: 1.05rem;
+  }
+  .cert-placeholder small {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    line-height: 1.3;
   }
 </style>

@@ -1,0 +1,737 @@
+---
+// src/pages/accessories/[category]/index.astro
+import Layout from '../../../layouts/Layout.astro';
+import { u } from '../../../utils/urls.ts';
+import { ACCESSORY_CATEGORIES, getAllAccessoryItems } from '../../../utils/accessories-taxonomy.ts';
+
+export function getStaticPaths() {
+  return ACCESSORY_CATEGORIES.map(category => ({
+    params: { category: category.slug },
+    props: { category }
+  }));
+}
+
+const { category } = Astro.props;
+const allItems = getAllAccessoryItems();
+const categoryItems = allItems.filter(item => item.categorySlug === category.slug);
+
+// Подсчет товаров по подкатегориям
+const subCounts: Record<string, number> = {};
+for (const it of categoryItems) {
+  subCounts[it.subSlug] = (subCounts[it.subSlug] || 0) + 1;
+}
+
+const seoTitle = `${category.title} — аксессуары и запчасти купить в Красноярске | Мир Моторов`;
+const seoDescr = `${category.description} В наличии на складе в Красноярске (пр. Металлургов 2р). Гарантия, быстрая доставка. Официальный дилер Мир Моторов.`;
+---
+
+<Layout title={seoTitle} description={seoDescr}>
+  <div class="cat-page">
+    <div class="container container--py">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumb">
+        <a href={u("/")}>Главная</a> /
+        <a href={u("/catalog")}>Каталог</a> /
+        <a href={u("/accessories")}>Аксессуары</a> /
+        <span>{category.title}</span>
+      </nav>
+
+      <!-- Шапка категории -->
+      <header class="cat-head">
+        <div class="cat-head__info">
+          <h1 class="cat-h1">Аксессуары: {category.title}</h1>
+          <p class="cat-lead">{category.description}</p>
+        </div>
+
+        <div class="cat-search-wrap">
+          <input
+            type="text"
+            id="catSearchInput"
+            class="cat-search-input"
+            placeholder={`Поиск по разделу ${category.title.toLowerCase()}...`}
+            autocomplete="off"
+          />
+          <button type="button" id="catClearBtn" class="cat-clear-btn" style="display:none;" title="Очистить">✕</button>
+        </div>
+      </header>
+
+      <!-- 2-й УРОВЕНЬ: Подкатегории -->
+      <section class="subs-section">
+        <div class="subs-header">Подкатегории {category.title.toLowerCase()}:</div>
+        <div class="subs-pills">
+          <a href={u(`/accessories/${category.slug}`)} class="sub-pill sub-pill--active">
+            Все {category.title.toLowerCase()} <span class="pill-badge">{categoryItems.length}</span>
+          </a>
+          {category.subcategories.map(sub => {
+            const count = subCounts[sub.slug] || 0;
+            return count > 0 ? (
+              <a href={u(`/accessories/${category.slug}/${sub.slug}`)} class="sub-pill">
+                {sub.title} <span class="pill-badge">{count}</span>
+              </a>
+            ) : null;
+          })}
+        </div>
+      </section>
+
+      <!-- Товары категории -->
+      <section class="products-block">
+        <div class="block-top">
+          <div class="price-filters" id="catPriceFilters">
+            <button type="button" class="pf-btn pf-btn--active" data-val="all">Все товары</button>
+            <button type="button" class="pf-btn" data-val="with-price">С ценой</button>
+            <button type="button" class="pf-btn" data-val="request">По запросу</button>
+          </div>
+          <div class="counter-label" id="catCounter">Показано: {categoryItems.length} товаров</div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid">
+          <!-- Генерируется на клиенте для быстрого поиска и пагинации -->
+        </div>
+
+        <div class="empty-msg" id="emptyMsg" style="display: none;">
+          <h3>Товары не найдены</h3>
+          <p>Попробуйте изменить поисковый запрос.</p>
+          <button type="button" class="btn-clear-search" id="catResetBtn">Сбросить поиск</button>
+        </div>
+
+        <div class="pagination-wrap" id="catPagination">
+          <button type="button" class="nav-btn" id="catPrevBtn" disabled>Назад</button>
+          <div class="num-btns" id="catPageNums"></div>
+          <button type="button" class="nav-btn" id="catNextBtn">Вперед</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .cat-page {
+    background-color: #f8fafc;
+    min-height: 85vh;
+    padding-bottom: 4rem;
+  }
+  .breadcrumb {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  .breadcrumb a {
+    color: #475569;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--brand-red, #ED3333);
+  }
+
+  .cat-head {
+    margin-bottom: 2rem;
+  }
+  .cat-h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+  }
+  .cat-lead {
+    font-size: 1rem;
+    color: #475569;
+    max-width: 820px;
+    line-height: 1.5;
+    margin: 0 0 1.25rem;
+  }
+
+  .cat-search-wrap {
+    position: relative;
+    max-width: 760px;
+    display: flex;
+    align-items: center;
+  }
+  .cat-search-input {
+    width: 100%;
+    padding: 0.9rem 2.8rem 0.9rem 1.1rem;
+    font-size: 1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .cat-search-input:focus {
+    border-color: var(--brand-red, #ED3333);
+    box-shadow: 0 0 0 4px rgba(237, 51, 51, 0.12);
+  }
+  .cat-clear-btn {
+    position: absolute;
+    right: 0.8rem;
+    background: #e2e8f0;
+    border: none;
+    color: #475569;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Подкатегории */
+  .subs-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+  }
+  .subs-header {
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 0.8rem;
+  }
+  .subs-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .sub-pill {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 0.5rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .sub-pill:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .sub-pill--active {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+  .pill-badge {
+    font-size: 0.75rem;
+    background: rgba(0, 0, 0, 0.08);
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+  }
+  .sub-pill--active .pill-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+  }
+
+  /* Товары */
+  .products-block {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .block-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .counter-label {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .price-filters {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .pf-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .pf-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .pf-btn--active {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.15rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 1200px) {
+    .cards-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 540px) {
+    .cards-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  :global(.c-card) {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  :global(.c-card:hover) {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transform: translateY(-2px);
+  }
+  :global(.c-card-top) {
+    margin-bottom: 1rem;
+  }
+  :global(.c-tags) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+  :global(.c-sub-tag) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.15rem 0.45rem;
+    border-radius: 5px;
+  }
+  :global(.c-stock) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #15803d;
+  }
+  :global(.c-title-link) {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    margin-bottom: 0.45rem;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  :global(.c-title-link:hover) {
+    color: var(--brand-red, #ED3333);
+  }
+  :global(.c-meta) {
+    font-size: 0.78rem;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  :global(.c-meta b) {
+    color: #334155;
+  }
+  :global(.c-loc) {
+    font-size: 0.74rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    margin-top: 0.4rem;
+  }
+  :global(.c-card-bottom) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  :global(.c-price-val) {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  :global(.c-price-req) {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  :global(.c-btn-cart) {
+    background: var(--brand-red, #ED3333);
+    color: #ffffff;
+    border: none;
+    padding: 0.6rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  :global(.c-btn-cart:hover) {
+    background: #dc2626;
+  }
+  :global(.c-btn-view) {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  :global(.c-btn-view:hover) {
+    background: #e2e8f0;
+  }
+
+  .empty-msg {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .empty-msg h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 0.5rem;
+  }
+  .empty-msg p {
+    color: #64748b;
+    margin: 0 0 1.2rem;
+  }
+  .btn-clear-search {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 0.75rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .nav-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .num-btns {
+    display: flex;
+    gap: 0.35rem;
+  }
+  :global(.p-num) {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  :global(.p-num--active) {
+    background: var(--brand-red, #ED3333) !important;
+    color: #ffffff !important;
+    border-color: var(--brand-red, #ED3333) !important;
+  }
+</style>
+
+<script is:inline define:vars={{ categoryItems }}>
+(function() {
+  const PAGE_SIZE = 24;
+  let currentPage = 1;
+  let currentPFilter = 'all';
+  let searchQuery = '';
+
+  const inputEl = document.getElementById('catSearchInput');
+  const clearEl = document.getElementById('catClearBtn');
+  const gridEl = document.getElementById('cardsGrid');
+  const emptyEl = document.getElementById('emptyMsg');
+  const counterEl = document.getElementById('catCounter');
+  const pfEl = document.getElementById('catPriceFilters');
+  const resetBtn = document.getElementById('catResetBtn');
+  const prevBtn = document.getElementById('catPrevBtn');
+  const nextBtn = document.getElementById('catNextBtn');
+  const pageNumsEl = document.getElementById('catPageNums');
+  const pagBarEl = document.getElementById('catPagination');
+
+  const CART_KEY = 'mm24_cart_v1';
+  function addToCart(item) {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const id = 'part_' + item.code;
+      const existing = items.find(x => String(x.id) === String(id));
+      const stockLimit = Number(item.quantity || 99);
+      if (existing) {
+        const maxQ = Number(existing.maxQuantity || stockLimit);
+        if ((existing.quantity || 1) < maxQ) {
+          existing.quantity = (existing.quantity || 1) + 1;
+        }
+      } else {
+        items.push({
+          id,
+          title: item.title,
+          price: Number(item.price || 0),
+          quantity: 1,
+          maxQuantity: stockLimit,
+          article: item.article,
+          url: `/parts/${item.code}`,
+          photo: (item.photos && item.photos.length > 0) ? item.photos[0] : null
+        });
+      }
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+      window.dispatchEvent(new CustomEvent('mm24:cart-change'));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function filterData() {
+    const q = searchQuery.toLowerCase().trim();
+    return categoryItems.filter(it => {
+      if (currentPFilter === 'with-price' && (it.price === null || it.price <= 0)) return false;
+      if (currentPFilter === 'request' && it.price !== null && it.price > 0) return false;
+
+      if (q) {
+        const mT = it.title.toLowerCase().includes(q);
+        const mA = it.article.toLowerCase().includes(q);
+        const mC = it.code.toLowerCase().includes(q);
+        const mSub = it.subTitle.toLowerCase().includes(q);
+        if (!mT && !mA && !mC && !mSub) return false;
+      }
+      return true;
+    });
+  }
+
+  function render() {
+    const filtered = filterData();
+    const total = filtered.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    if (counterEl) {
+      counterEl.textContent = `Показано: ${total} товаров`;
+    }
+
+    if (total === 0) {
+      if (gridEl) gridEl.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (pagBarEl) pagBarEl.style.display = 'none';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (pagBarEl) pagBarEl.style.display = totalPages > 1 ? 'flex' : 'none';
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    let html = '';
+    for (let i = 0; i < pageItems.length; i++) {
+      const it = pageItems[i];
+      const hasPrice = it.price !== null && it.price > 0;
+      const formattedPrice = hasPrice ? Number(it.price).toLocaleString('ru-RU') + ' ₽' : '';
+      const encoded = encodeURIComponent(JSON.stringify(it));
+      const productUrl = `/parts/${encodeURIComponent(it.code)}`;
+
+      html += `
+        <div class="c-card">
+          <div class="c-card-top">
+            <div class="c-tags">
+              <span class="c-sub-tag">${it.subTitle}</span>
+              <span class="c-stock">В наличии: ${it.quantity} ${it.unit}</span>
+            </div>
+            <a href="${productUrl}" class="c-title-link">${it.title}</a>
+            <div class="c-meta">
+              ${it.article ? `<span>Артикул: <b>${it.article}</b></span>` : ''}
+              <span>Код: ${it.code}</span>
+              <div class="c-loc">Красноярск, пр. Металлургов 2р</div>
+            </div>
+          </div>
+
+          <div class="c-card-bottom">
+            <div class="c-price-wrap">
+              ${hasPrice
+                ? `<span class="c-price-val">${formattedPrice}</span>`
+                : `<span class="c-price-req">По запросу</span>`
+              }
+            </div>
+            ${hasPrice
+              ? `<button type="button" class="c-btn-cart" data-item="${encoded}">В корзину</button>`
+              : `<a href="${productUrl}" class="c-btn-view">Узнать цену</a>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    if (gridEl) gridEl.innerHTML = html;
+
+    gridEl.querySelectorAll('.c-btn-cart').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const item = JSON.parse(decodeURIComponent(this.getAttribute('data-item')));
+        addToCart(item);
+        const orig = this.textContent;
+        this.textContent = '✓ В корзине';
+        setTimeout(() => {
+          this.textContent = orig;
+        }, 1500);
+      });
+    });
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    if (!pageNumsEl) return;
+    pageNumsEl.innerHTML = '';
+
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    const maxVisible = 5;
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      const b = document.createElement('button');
+      b.className = `p-num ${p === currentPage ? 'p-num--active' : ''}`;
+      b.textContent = p;
+      b.addEventListener('click', () => {
+        currentPage = p;
+        render();
+        window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+      });
+      pageNumsEl.appendChild(b);
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+        window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      currentPage++;
+      render();
+      window.scrollTo({ top: gridEl.offsetTop - 120, behavior: 'smooth' });
+    });
+  }
+
+  if (inputEl) {
+    inputEl.addEventListener('input', function() {
+      searchQuery = this.value;
+      if (clearEl) clearEl.style.display = searchQuery ? 'flex' : 'none';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (clearEl) {
+    clearEl.addEventListener('click', () => {
+      if (inputEl) inputEl.value = '';
+      searchQuery = '';
+      clearEl.style.display = 'none';
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (pfEl) {
+    pfEl.addEventListener('click', function(e) {
+      const btn = e.target.closest('.pf-btn');
+      if (!btn) return;
+      pfEl.querySelectorAll('.pf-btn').forEach(b => b.classList.remove('pf-btn--active'));
+      btn.classList.add('pf-btn--active');
+      currentPFilter = btn.getAttribute('data-val');
+      currentPage = 1;
+      render();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (inputEl) inputEl.value = '';
+      searchQuery = '';
+      currentPFilter = 'all';
+      if (pfEl) {
+        pfEl.querySelectorAll('.pf-btn').forEach(b => b.classList.remove('pf-btn--active'));
+        pfEl.querySelector('[data-val="all"]')?.classList.add('pf-btn--active');
+      }
+      currentPage = 1;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>

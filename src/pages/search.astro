@@ -1,0 +1,629 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { u } from '../utils/urls.ts';
+---
+
+<Layout title="Поиск по каталогу" description="Поиск техники, запчастей, экипировки и аксессуаров в каталоге Мир Моторов">
+  <div class="search-page-wrapper">
+    <div class="container container--py">
+      <div class="search-page-header">
+        <h1 class="search-title">Поиск по каталогу</h1>
+        <div class="search-box-large">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Введите название модели, бренд, артикул или код товара..."
+            class="search-input-large"
+            autocomplete="off"
+            autofocus
+          />
+          <button type="button" id="searchClearBtn" class="search-clear-btn" style="display:none;" aria-label="Очистить">✕</button>
+        </div>
+      </div>
+
+      <!-- Индикатор загрузки / статус поиска -->
+      <div class="search-status-bar" id="searchStatusBar">
+        <div class="search-loading" id="searchLoading" style="display: none;">
+          <span class="spinner"></span>
+          <span class="loading-text">Идёт поиск по каталогу...</span>
+        </div>
+        <span id="searchStatusText">Введите модель, бренд или артикул для поиска</span>
+      </div>
+
+      <!-- Построчный список результатов (каждый товар в новую строчку) -->
+      <div class="search-list-wrap">
+        <div class="search-results-list" id="searchResultsList">
+          <!-- Результаты генерируются через JS -->
+        </div>
+
+        <div class="search-pagination" id="searchPagination" style="display: none;">
+          <button type="button" class="btn-load-more" id="loadMoreBtn">Показать еще</button>
+          <div class="pagination-info" id="paginationInfo"></div>
+        </div>
+      </div>
+
+      <!-- Пустое состояние -->
+      <div class="search-empty-state" id="searchEmptyState" style="display: none;">
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить запрос, проверить правильность артикула или перейти в основной каталог.</p>
+        <a href={u("/catalog")} class="btn-catalog">Перейти в каталог</a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script is:inline>
+(function() {
+  const input = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('searchClearBtn');
+  const statusBar = document.getElementById('searchStatusBar');
+  const statusText = document.getElementById('searchStatusText');
+  const loadingEl = document.getElementById('searchLoading');
+  const listEl = document.getElementById('searchResultsList');
+  const emptyState = document.getElementById('searchEmptyState');
+  const paginationEl = document.getElementById('searchPagination');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  const paginationInfo = document.getElementById('paginationInfo');
+
+  let searchIndex = window.__mmSearchIndex || null;
+  let isLoadingIndex = false;
+  let activeMatches = [];
+  let displayedCount = 0;
+  const PAGE_SIZE = 25;
+
+  function formatPrice(num) {
+    if (!num || num === 0) return 'По запросу';
+    return Number(num).toLocaleString('ru-RU') + ' ₽';
+  }
+
+  function cleanQuery(str) {
+    return (str || '').toLowerCase().trim();
+  }
+
+  function showLoading(show) {
+    if (loadingEl) loadingEl.style.display = show ? 'inline-flex' : 'none';
+    if (statusText) statusText.style.display = show ? 'none' : 'inline';
+  }
+
+  function ensureIndex(callback) {
+    if (searchIndex && searchIndex.length > 0) {
+      callback(searchIndex);
+      return;
+    }
+    if (window.__mmSearchIndex && window.__mmSearchIndex.length > 0) {
+      searchIndex = window.__mmSearchIndex;
+      callback(searchIndex);
+      return;
+    }
+    if (isLoadingIndex) {
+      setTimeout(() => ensureIndex(callback), 100);
+      return;
+    }
+
+    isLoadingIndex = true;
+    showLoading(true);
+
+    fetch('/search-index.json')
+      .then(res => {
+        if (!res.ok) throw new Error('Network error: ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        searchIndex = data;
+        window.__mmSearchIndex = data;
+        isLoadingIndex = false;
+        showLoading(false);
+        callback(searchIndex);
+      })
+      .catch(err => {
+        isLoadingIndex = false;
+        showLoading(false);
+        if (statusText) statusText.textContent = 'Ошибка загрузки каталога. Пожалуйста, обновите страницу.';
+        console.error('Failed to load search index:', err);
+      });
+  }
+
+  function performSearch() {
+    const rawVal = input ? input.value : '';
+    const q = cleanQuery(rawVal);
+
+    if (clearBtn) {
+      clearBtn.style.display = q ? 'block' : 'none';
+    }
+
+    if (!q) {
+      if (statusText) {
+        statusText.textContent = 'Введите модель, бренд или артикул для поиска';
+        statusText.style.display = 'inline';
+      }
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (listEl) listEl.innerHTML = '';
+      if (emptyState) emptyState.style.display = 'none';
+      if (paginationEl) paginationEl.style.display = 'none';
+      activeMatches = [];
+      displayedCount = 0;
+      return;
+    }
+
+    showLoading(true);
+
+    ensureIndex((index) => {
+      showLoading(false);
+
+      const words = q.split(/\s+/).filter(Boolean);
+
+      activeMatches = index.filter(item => {
+        const target = [
+          item.t || '',
+          item.c || '',
+          item.b || '',
+          item.a || '',
+          item.k || ''
+        ].join(' ').toLowerCase();
+
+        return words.every(w => target.includes(w));
+      });
+
+      if (activeMatches.length === 0) {
+        if (statusText) statusText.textContent = `По запросу «${rawVal}» ничего не найдено`;
+        if (listEl) listEl.innerHTML = '';
+        if (emptyState) emptyState.style.display = 'block';
+        if (paginationEl) paginationEl.style.display = 'none';
+        displayedCount = 0;
+      } else {
+        if (emptyState) emptyState.style.display = 'none';
+        if (statusText) statusText.textContent = `Найдено товаров: ${activeMatches.length}`;
+        displayedCount = 0;
+        if (listEl) listEl.innerHTML = '';
+        renderNextBatch();
+      }
+    });
+  }
+
+  function renderNextBatch() {
+    if (!listEl) return;
+    const nextBatch = activeMatches.slice(displayedCount, displayedCount + PAGE_SIZE);
+    displayedCount += nextBatch.length;
+
+    const html = nextBatch.map(item => `
+      <div class="search-row-item">
+        <a href="${item.u}" class="item-img-link" title="${item.t}">
+          ${item.img 
+            ? `<img src="${item.img}" alt="${item.t}" class="item-img" loading="lazy" />` 
+            : `<div class="item-ph">Фото уточняется</div>`
+          }
+        </a>
+        <div class="item-info">
+          <div class="item-badges">
+            ${item.c ? `<span class="item-badge item-badge--cat">${item.c}</span>` : ''}
+            ${item.b ? `<span class="item-badge item-badge--brand">${item.b}</span>` : ''}
+          </div>
+          <h3 class="item-title">
+            <a href="${item.u}" class="item-title-link">${item.t}</a>
+          </h3>
+          <div class="item-meta">
+            ${item.a ? `<span class="meta-tag">Арт. <b>${item.a}</b></span>` : ''}
+            ${item.k ? `<span class="meta-tag">Код: <b>${item.k}</b></span>` : ''}
+          </div>
+        </div>
+        <div class="item-price-block">
+          <div class="item-price">${formatPrice(item.p)}</div>
+          <span class="item-vat">в т.ч. НДС</span>
+        </div>
+        <div class="item-actions">
+          <a href="${item.u}" class="item-action-btn">Подробнее</a>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.insertAdjacentHTML('beforeend', html);
+
+    if (paginationEl && paginationInfo && loadMoreBtn) {
+      if (displayedCount < activeMatches.length) {
+        paginationEl.style.display = 'flex';
+        paginationInfo.textContent = `Показано ${displayedCount} из ${activeMatches.length}`;
+        loadMoreBtn.style.display = 'inline-block';
+      } else {
+        if (activeMatches.length > PAGE_SIZE) {
+          paginationEl.style.display = 'flex';
+          paginationInfo.textContent = `Показаны все ${activeMatches.length} товаров`;
+          loadMoreBtn.style.display = 'none';
+        } else {
+          paginationEl.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', renderNextBatch);
+  }
+
+  let debounceTimer = null;
+  if (input) {
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(performSearch, 200);
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      performSearch();
+    });
+  }
+
+  // Получаем запрос из URL (?q=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialQuery = urlParams.get('q');
+  if (initialQuery && input) {
+    input.value = initialQuery;
+    performSearch();
+  } else {
+    // Фоновая предзагрузка индекса
+    setTimeout(() => ensureIndex(() => {}), 1500);
+  }
+})();
+</script>
+
+<style>
+  .search-page-wrapper {
+    background: #f8fafc;
+    min-height: 70vh;
+    padding-bottom: 3.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .search-page-header {
+    margin-bottom: 1.5rem;
+  }
+  .search-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #0f1423;
+    margin: 0 0 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .search-box-large {
+    position: relative;
+    max-width: 850px;
+  }
+  .search-input-large {
+    width: 100%;
+    padding: 16px 50px 16px 20px;
+    font-size: 1.15rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    outline: none;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 20, 35, 0.05);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #0f1423;
+  }
+  .search-input-large:focus {
+    border-color: #ED3333;
+    box-shadow: 0 4px 20px rgba(237, 51, 51, 0.15);
+  }
+  .search-clear-btn {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 6px 10px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .search-clear-btn:hover {
+    color: #0f1423;
+  }
+
+  .search-status-bar {
+    font-size: 1.05rem;
+    color: #475569;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Спиннер загрузки */
+  .search-loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #0f1423;
+    font-weight: 700;
+  }
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid #e2e8f0;
+    border-top-color: #ED3333;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Построчный список результатов */
+  .search-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .search-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .search-row-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    display: grid;
+    grid-template-columns: 90px 1fr 180px 150px;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(15, 20, 35, 0.02);
+  }
+  .search-row-item:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 18px rgba(15, 20, 35, 0.06);
+    transform: translateY(-1px);
+  }
+
+  .item-img-link {
+    width: 90px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    border: 1px solid #f1f5f9;
+  }
+  .item-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+  .item-ph {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.2;
+    padding: 4px;
+    font-weight: 600;
+  }
+
+  .item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .item-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .item-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .item-badge--cat {
+    background: #fee2e2;
+    color: #ED3333;
+  }
+  .item-badge--brand {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+
+  .item-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .item-title-link {
+    color: #0f1423;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .item-title-link:hover {
+    color: #ED3333;
+  }
+
+  .item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+  .meta-tag b {
+    color: #1e293b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .item-price-block {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .item-price {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f1423;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-vat {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  .item-actions {
+    text-align: right;
+  }
+  .item-action-btn {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    background: #0f1423;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+  .item-action-btn:hover {
+    background: #ED3333;
+    transform: translateY(-1px);
+  }
+
+  /* Пагинация */
+  .search-pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .btn-load-more {
+    background: #ffffff;
+    border: 2px solid #0f1423;
+    color: #0f1423;
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-load-more:hover {
+    background: #0f1423;
+    color: #ffffff;
+  }
+  .pagination-info {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  /* Состояние пустого поиска */
+  .search-empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    max-width: 550px;
+    margin: 2rem auto;
+    box-shadow: 0 4px 16px rgba(15, 20, 35, 0.04);
+  }
+  .search-empty-state h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0f1423;
+    margin: 0 0 0.6rem;
+  }
+  .search-empty-state p {
+    color: #64748b;
+    margin: 0 0 1.5rem;
+    line-height: 1.5;
+    font-size: 0.98rem;
+  }
+  .btn-catalog {
+    display: inline-block;
+    background: #ED3333;
+    color: #ffffff;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .btn-catalog:hover {
+    background: #d62a2a;
+  }
+
+  /* Адаптив под планшеты и смартфоны */
+  @media (max-width: 900px) {
+    .search-row-item {
+      grid-template-columns: 80px 1fr 140px;
+      gap: 1rem;
+    }
+    .item-actions {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .search-title {
+      font-size: 1.75rem;
+    }
+    .search-input-large {
+      padding: 14px 44px 14px 16px;
+      font-size: 1rem;
+    }
+    .search-row-item {
+      grid-template-columns: 70px 1fr;
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+    .item-img-link {
+      width: 70px;
+      height: 65px;
+    }
+    .item-title {
+      font-size: 1rem;
+    }
+    .item-price-block {
+      grid-column: 1 / -1;
+      text-align: left;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .item-actions {
+      grid-column: 1 / -1;
+    }
+    .item-action-btn {
+      padding: 9px 14px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
