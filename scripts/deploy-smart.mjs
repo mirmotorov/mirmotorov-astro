@@ -119,7 +119,7 @@ function selectFilesForMode(mode, allFiles) {
     }
 
     if (mode === 'pages') {
-      if (!top && (GENERAL_ROOT_FILES.has(rel) || /^sitemap.*\.xml$/i.test(rel))) {
+      if (!top && (GENERAL_ROOT_FILES.has(rel) || /^sitemap.*\.xml$/i.test(rel) || /^yandex_[a-f0-9]+\.html$/i.test(rel))) {
         selected.push({ ...file, force: true });
       } else if (GENERAL_DIRS.has(top)) {
         selected.push({ ...file, force: true });
