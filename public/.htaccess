@@ -3,7 +3,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  RewriteRule ^(.*)$ https://%1/ [R=301,L]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
   # === 301-РЕДИРЕКТЫ СО СТАРОЙ ТИЛЬДЫ (mirmotorov24.ru) ===
   # Служебные ссылки Тильды /tproduct/ и /tpost/ обрабатывает быстрый роутер (1900+ точных совпадений по артикулу)

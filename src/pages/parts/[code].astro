@@ -32,7 +32,7 @@ const photos = Array.isArray(part.photos) && part.photos.length > 0 ? part.photo
 const hasPrice = part.has_price && part.price !== null && part.price > 0;
 const formattedPrice = hasPrice ? Number(part.price).toLocaleString('ru-RU') + ' ₽' : 'По запросу';
 
-const siteOrigin = Astro.site ? Astro.site.origin : 'https://aodes-krasnoyarsk.ru';
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://mirmotorov24.ru';
 
 // Schema.org микроразметка (Product + Offer) для Яндекса и Google
 const schemaProduct = {

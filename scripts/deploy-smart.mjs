@@ -119,7 +119,7 @@ function selectFilesForMode(mode, allFiles) {
     }
 
     if (mode === 'pages') {
-      if (!top && GENERAL_ROOT_FILES.has(rel)) {
+      if (!top && (GENERAL_ROOT_FILES.has(rel) || /^sitemap.*\.xml$/i.test(rel))) {
         selected.push({ ...file, force: true });
       } else if (GENERAL_DIRS.has(top)) {
         selected.push({ ...file, force: true });
@@ -134,7 +134,7 @@ function selectFilesForMode(mode, allFiles) {
     if (mode === 'technique') {
       if (top === 'catalog') {
         selected.push({ ...file, force: true });
-      } else if (rel === 'index.html' || rel === 'search-index.json' || rel === 'search/index.html') {
+      } else if (rel === 'index.html' || rel === 'search-index.json' || rel === 'search/index.html' || (!top && /^sitemap.*\.xml$/i.test(rel))) {
         selected.push({ ...file, force: true });
       } else if (top === '_astro') {
         selected.push({ ...file, force: false });
@@ -145,7 +145,7 @@ function selectFilesForMode(mode, allFiles) {
     }
 
     if (mode === 'parts') {
-      if (!top && PARTS_ROOT_FILES.has(rel)) {
+      if (!top && (PARTS_ROOT_FILES.has(rel) || /^sitemap.*\.xml$/i.test(rel))) {
         selected.push({ ...file, force: true });
       } else if (rel === 'parts/index.html' || rel === 'search/index.html') {
         selected.push({ ...file, force: true });

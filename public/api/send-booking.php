@@ -78,9 +78,13 @@ $allowedOrigins = array(
     'http://aodes-krasnoyarsk.ru',
     'https://mirmotorov24.ru',
     'http://mirmotorov24.ru',
+    'https://www.mirmotorov24.ru',
+    'http://www.mirmotorov24.ru',
     'http://127.0.0.1:5173',
     'http://localhost:5173',
 );
+$safeHost = preg_replace('/[^a-zA-Z0-9.-]/', '', mm_srv('HTTP_HOST', 'mirmotorov24.ru'));
+if (!$safeHost) { $safeHost = 'mirmotorov24.ru'; }
 $reqOrigin = mm_srv('HTTP_ORIGIN', '');
 if ($reqOrigin !== '') {
     if (in_array($reqOrigin, $allowedOrigins, true)) {
@@ -267,7 +271,7 @@ if ($comment) {
 }
 $lines[] = '';
 $lines[] = '═══════════════════════════════════════════════';
-$lines[] = 'Site: https://aodes-krasnoyarsk.ru';
+$lines[] = 'Site: https://' . $safeHost;
 $body = implode("\n", $lines);
 
 /* ===== 📤 УРОВЕНЬ 1: MAX BOT API (если токен заполнен) ===== */
@@ -386,7 +390,8 @@ function mm_smtp_send_one($cfg, $from, $to, $subject, $body, $fromName, $cc) {
   }
   try {
     mm_read($sock);
-    $helo = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'aodes-krasnoyarsk.ru';
+    $helo = preg_replace('/[^a-zA-Z0-9.-]/', '', mm_srv('HTTP_HOST', 'mirmotorov24.ru'));
+    if (!$helo) { $helo = 'mirmotorov24.ru'; }
     mm_wr($sock, 'EHLO '.$helo);
     if ($crypto === 'tls') {
       mm_wr($sock, 'STARTTLS', 220);
@@ -415,7 +420,7 @@ function mm_smtp_send_one($cfg, $from, $to, $subject, $body, $fromName, $cc) {
     $hdr .= "Reply-To: <{$from}>\r\n";
     $hdr .= "Subject: {$subjEnc}\r\n";
     $hdr .= "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n";
-    $hdr .= "X-Mailer: mm-smtp-auto (aodes-krasnoyarsk)\r\n";
+    $hdr .= "X-Mailer: mm-smtp-auto (mirmotorov24)\r\n";
     $hdr .= "X-Sender-IP: ".mm_srv('REMOTE_ADDR', '0.0.0.0')."\r\n";
 
     $bodyS = preg_replace('/^\./m', '..', $body);
@@ -500,7 +505,7 @@ function mm_smtp_send($from, $to, $subject, $body, $fromName = '', $cc = '') {
 }
 
 /* ===== ОТПРАВКА ===== */
-$SUBJECT_RU = 'Заявка с сайта aodes-krasnoyarsk.ru — '.$dtNow;
+$SUBJECT_RU = 'Заявка с сайта ' . $safeHost . ' — ' . $dtNow;
 list($ok, $transportInfo) = mm_smtp_send(FROM_EMAIL, TO_EMAIL, $SUBJECT_RU, $body, FROM_NAME, CC_EMAIL);
 mm_log('FINAL RESULT: ok='.($ok ? 'TRUE ✅' : 'FALSE ❌').' transport='.$transportInfo);
 

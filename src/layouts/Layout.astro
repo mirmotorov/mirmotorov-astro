@@ -11,7 +11,7 @@ export interface Props {
   ogImage?: string;
 }
 const { title, description, heroImage, heroSubtitle, ogImage } = Astro.props;
-const siteOrigin = Astro.site ? Astro.site.origin : 'https://aodes-krasnoyarsk.ru';
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://mirmotorov24.ru';
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 const fullTitle = `${title} — Мир Моторов`;
 const metaDescription = description || 'Официальный дилер мототехники, запчастей и экипировки Мир Моторов в Красноярске.';
@@ -72,13 +72,6 @@ const orgSchema = {
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={ogImageUrl} />
 
-  <!-- ═══════════════ NOINDEX: ВРЕМЕННО (ТЕСТОВЫЙ САЙТ) ═══════════════ -->
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, notranslate" />
-  <meta name="googlebot" content="noindex, nofollow" />
-  <meta name="yandex" content="none" />
-  <meta name="rambler" content="noindex, nofollow" />
-  <meta name="bingbot" content="noindex, nofollow" />
-
   <title>{fullTitle}</title>
   <meta name="description" content={metaDescription} />
   <script type="application/ld+json" set:html={JSON.stringify(orgSchema)}></script>
@@ -100,6 +93,42 @@ const orgSchema = {
     <slot />
   </main>
   <Footer />
+  <!-- Yandex.Metrika counter (46468452, отложенная загрузка без WebVisor) -->
+  <script is:inline>
+    (function () {
+      var loaded = false;
+      function loadMetrika() {
+        if (loaded) return;
+        loaded = true;
+        window.removeEventListener('scroll', loadMetrika);
+        window.removeEventListener('mousemove', loadMetrika);
+        window.removeEventListener('touchstart', loadMetrika);
+        window.removeEventListener('keydown', loadMetrika);
+        window.removeEventListener('click', loadMetrika);
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+        (window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+        window.ym(46468452, 'init', {
+          clickmap: true,
+          trackLinks: true,
+          accurateTrackBounce: true
+        });
+      }
+      ['scroll', 'mousemove', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+        window.addEventListener(ev, loadMetrika, { passive: true, once: true });
+      });
+      if (document.readyState === 'complete') {
+        setTimeout(loadMetrika, 3500);
+      } else {
+        window.addEventListener('load', function () {
+          setTimeout(loadMetrika, 3500);
+        }, { once: true });
+      }
+    })();
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/46468452" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 </body>
 </html>
 
