@@ -354,7 +354,7 @@ Options -Indexes
   Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self'; frame-src 'self' https://yandex.ru https://*.yandex.ru; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://yandex.ru https://*.yandex.ru wss://mc.yandex.ru wss://mc.yandex.com; frame-src 'self' https://yandex.ru https://*.yandex.ru https://mc.yandex.ru; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 
   <FilesMatch "\.(webp|avif|woff2|woff|jpg|jpeg|png|gif|svg|ico|css|js)$">
     Header set Cache-Control "public, max-age=31536000"
