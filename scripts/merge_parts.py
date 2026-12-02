@@ -77,6 +77,8 @@ def load_parser_data(base_dir: str):
     print(f"📖 Загрузка 3-го файла данных: {os.path.basename(found_file)}")
     data_by_code = {}
     data_by_art = {}
+    data_by_code_art = {}
+    data_by_code_name = {}
 
     try:
         import openpyxl
@@ -138,6 +140,7 @@ def load_parser_data(base_dir: str):
 
             c_val = str(get_val("code")).strip() if get_val("code") is not None else ""
             a_val = str(get_val("art")).strip() if get_val("art") is not None else ""
+            n_val = normalize_text(get_val("name")).lower() if get_val("name") is not None else ""
             st_val = str(get_val("status")).strip().upper() if get_val("status") is not None else ""
 
             clean_comp = clean_model_description(get_val("desc"))
@@ -184,9 +187,15 @@ def load_parser_data(base_dir: str):
                 "img_file": img_val
             }
 
-            if c_val and c_val.lower() not in ("код", "код 1с", "code", "none"):
+            valid_c = bool(c_val and c_val.lower() not in ("код", "код 1с", "code", "none"))
+            valid_a = bool(a_val and a_val.lower() not in ("артикул", "article", "none"))
+            if valid_c:
                 data_by_code[c_val] = item_data
-            if a_val and a_val.lower() not in ("артикул", "article", "none"):
+                if valid_a:
+                    data_by_code_art[(c_val, a_val.lower())] = item_data
+                if n_val:
+                    data_by_code_name[(c_val, n_val)] = item_data
+            if valid_a:
                 data_by_art[a_val.lower()] = item_data
 
         print(f"   ✅ Загружено записей из 3-го файла: {len(data_by_code)} по коду 1С, {len(data_by_art)} по артикулу.")
@@ -204,7 +213,12 @@ def load_parser_data(base_dir: str):
         import traceback
         traceback.print_exc()
 
-    return data_by_code, data_by_art
+    return {
+        "by_code": data_by_code,
+        "by_art": data_by_art,
+        "by_code_art": data_by_code_art,
+        "by_code_name": data_by_code_name,
+    }
 
 def main():
     try:
@@ -245,19 +259,29 @@ def main():
     wb_price = xlrd.open_workbook(price_path)
     s_price = wb_price.sheet_by_index(0)
 
-    price_by_code = {}
+    price_by_code_name = {}
+    price_by_code_art = {}
+    price_by_code_list = {}
     for r in range(9, s_price.nrows):
+        p_name = normalize_text(s_price.cell_value(r, 0)).lower()
         code = str(s_price.cell_value(r, 1)).strip()
+        p_art = normalize_text(s_price.cell_value(r, 2)).lower()
         price_val = s_price.cell_value(r, 5)
         qty_val = s_price.cell_value(r, 4)
 
         if code and isinstance(price_val, (int, float)) and price_val > 0:
-            price_by_code[code] = {
+            entry = {
                 "price": float(price_val),
                 "price_qty": float(qty_val) if isinstance(qty_val, (int, float)) else 0
             }
+            if p_name:
+                price_by_code_name[(code, p_name)] = entry
+            if p_art:
+                price_by_code_art[(code, p_art)] = entry
+            price_by_code_list.setdefault(code, []).append(entry)
 
-    print(f"✅ В прайсе найдено товаров с ценой (РРЦ): {len(price_by_code)}")
+    price_total_rows = sum(len(v) for v in price_by_code_list.values())
+    print(f"✅ В прайсе найдено товаров с ценой (РРЦ): {price_total_rows} (уникальных кодов: {len(price_by_code_list)})")
 
     # 2. Индексация фото запчастей из public/images/parts
     parts_img_dir = os.path.join(project_root, "public", "images", "parts")
@@ -273,14 +297,24 @@ def main():
         img_by_code.setdefault(c.strip(), []).append(f"/images/parts/{fn}")
 
     # 3. Загрузка данных из 3-го файла (Парсинг_Запчасти_Остатки.xlsx)
-    parser_by_code, parser_by_art = load_parser_data(base_dir)
+    parser_idx = load_parser_data(base_dir)
 
     # 4. Загрузка остатков и структуры категорий из ostatki.xls
     wb_ost = xlrd.open_workbook(ost_path, formatting_info=True)
     s_ost = wb_ost.sheet_by_index(0)
 
+    # Подсчёт повторов кода 1С в остатках, чтобы дубли кодов не смешивали чужие цены и описания
+    ost_code_counts = {}
+    for r in range(6, s_ost.nrows):
+        nm = normalize_text(s_ost.cell_value(r, 0))
+        un = normalize_text(s_ost.cell_value(r, 1))
+        cd = normalize_text(s_ost.cell_value(r, 3))
+        if nm and nm != "Итого" and un and cd:
+            ost_code_counts[cd] = ost_code_counts.get(cd, 0) + 1
+
     category_stack = {}
     merged_items = []
+    seen_codes = set()
 
     # Служебные папки, которые НЕ выгружаются на витрину сайта
     EXCLUDED_FOLDERS = {
@@ -347,12 +381,27 @@ def main():
 
         qty = float(qty_val) if isinstance(qty_val, (int, float)) else 0.0
 
-        # Сопоставляем данные из 3-го файла (по коду 1С или по артикулу)
-        extra = parser_by_code.get(code) or (parser_by_art.get(article.lower()) if article else None)
+        raw_code = code
+        norm_name = name.lower()
+        norm_art = article.lower()
+        is_code_collision = ost_code_counts.get(raw_code, 0) > 1
+
+        # Сопоставляем данные из 3-го файла (сначала точное совпадение код+артикул / код+название)
+        extra = (
+            (parser_idx["by_code_art"].get((raw_code, norm_art)) if raw_code and norm_art else None)
+            or (parser_idx["by_code_name"].get((raw_code, norm_name)) if raw_code else None)
+            or (parser_idx["by_art"].get(norm_art) if norm_art else None)
+            or (parser_idx["by_code"].get(raw_code) if (raw_code and not is_code_collision) else None)
+        )
 
         # 1. Определение цены:
-        # Из прайса берем РРЦ, а если цены в прайсе нет — берем максимальную зарубежную (Япония/США/ОАЭ)
-        price_info = price_by_code.get(code)
+        # Из прайса берем РРЦ с учётом совпадения названия/артикула при дублях кода 1С
+        code_prices = price_by_code_list.get(raw_code, [])
+        price_info = (
+            price_by_code_name.get((raw_code, norm_name))
+            or (price_by_code_art.get((raw_code, norm_art)) if norm_art else None)
+            or (code_prices[0] if len(code_prices) == 1 and not is_code_collision else None)
+        )
         if price_info and price_info["price"] and price_info["price"] > 0:
             price = float(price_info["price"])
             has_price = True
@@ -403,8 +452,19 @@ def main():
                     if os.path.exists(full_img_p):
                         photos.append(extra_rel)
 
+        # Гарантируем уникальный code (URL /parts/[code]) при совпадении кодов в 1С
+        unique_code = raw_code
+        if unique_code:
+            if unique_code in seen_codes:
+                suffix = 2
+                while f"{raw_code}-{suffix}" in seen_codes:
+                    suffix += 1
+                unique_code = f"{raw_code}-{suffix}"
+            seen_codes.add(unique_code)
+
         item = {
-            "code": code,
+            "code": unique_code,
+            **({"code_1c": raw_code} if unique_code != raw_code else {}),
             "article": article,
             "title": name,
             "unit": unit,
