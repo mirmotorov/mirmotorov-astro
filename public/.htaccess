@@ -10,6 +10,10 @@ Options -Indexes
   RewriteRule ^(.*/)?tproduct(/.*)?$ /api/tilda-redirect.php [L,QSA]
   RewriteRule ^(.*/)?tpost(/.*)?$ /api/tilda-redirect.php [L,QSA]
   RewriteRule ^tilda/ / [R=301,L]
+  # Старые ссылки вида /parts/<1C-код> -> 301 на новые ЧПУ /parts/<артикул> (если старой папки уже нет на диске)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^parts/([^/]+)/?$ /api/tilda-redirect.php [L,QSA]
   RewriteRule ^akcii-na-stels/?$ /promos [R=301,L,NE]
   RewriteRule ^aksessuary-dlya-vodnoj-tekhniki/rulevaya-sistema/?$ /accessories/lodki-i-motory/distancionnoe-upravlenie [R=301,L,NE]
   RewriteRule ^aksessuary/diski-dlya-kvadrociklov/?$ /accessories/shiny-i-diski/diski [R=301,L,NE]

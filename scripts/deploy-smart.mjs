@@ -284,6 +284,19 @@ async function main() {
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mm24-deploy-'));
   try {
+    if (mode === 'parts' || mode === 'full') {
+      const distPartsDir = path.join(DIST_DIR, 'parts');
+      if (fs.existsSync(distPartsDir)) {
+        const keepMap = {};
+        for (const ent of fs.readdirSync(distPartsDir, { withFileTypes: true })) {
+          if (ent.isDirectory()) keepMap[ent.name] = 1;
+        }
+        const pruneFile = path.join(tmpDir, '_prune_parts.json');
+        fs.writeFileSync(pruneFile, JSON.stringify(keepMap), 'utf8');
+        toUpload.push({ absPath: pruneFile, relPath: '_prune_parts.json' });
+      }
+    }
+
     const listPath = path.join(tmpDir, 'files.json');
     fs.writeFileSync(listPath, JSON.stringify(toUpload), 'utf8');
 

@@ -126,6 +126,7 @@ export const ACCESSORY_CATEGORIES: AccessoryCategory[] = [
 
 export interface ClassifiedAccessoryItem {
   code: string;
+  slug: string;
   article: string;
   title: string;
   categorySlug: string;
@@ -287,6 +288,7 @@ export function getAllAccessoryItems(): ClassifiedAccessoryItem[] {
     const cls = classifyAccessoryItem(item);
     return {
       code: item.code,
+      slug: item.slug || item.code,
       article: item.article || '',
       title: item.title,
       categorySlug: cls.catSlug,

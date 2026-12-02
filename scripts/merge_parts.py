@@ -1,11 +1,49 @@
 # scripts/merge_parts.py
 # Скрипт объединения остатков (ostatki.xls), цен (price.xls) и каталога парсера (Парсинг_Запчасти_Остатки.xlsx)
 import os
+import re
 import sys
 import json
 import time
 import xlrd
 from datetime import datetime
+
+TRANSLIT_MAP = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo',
+    'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+    'ф': 'f', 'х': 'h', 'ц': 'c', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch',
+    'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+}
+
+def slugify_part_text(text: str, max_len: int = 70) -> str:
+    if not text:
+        return ""
+    s = "".join(TRANSLIT_MAP.get(ch, ch) for ch in str(text).strip().lower())
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if len(s) > max_len:
+        cut = s[:max_len]
+        dash = cut.rfind("-")
+        if dash > 15:
+            cut = cut[:dash]
+        s = cut.strip("-")
+    return s
+
+def make_part_slug(article: str, title: str, code: str, seen_slugs: set) -> str:
+    base = slugify_part_text(article, max_len=80) if article else ""
+    if not base:
+        base = slugify_part_text(title, max_len=70)
+    if not base:
+        base = slugify_part_text(code, max_len=60) or "item"
+
+    slug = base
+    if slug in seen_slugs:
+        suffix = 2
+        while f"{base}-{suffix}" in seen_slugs:
+            suffix += 1
+        slug = f"{base}-{suffix}"
+    seen_slugs.add(slug)
+    return slug
 
 # Безопасная кодировка для консоли Windows
 if hasattr(sys.stdout, 'reconfigure'):
@@ -315,6 +353,7 @@ def main():
     category_stack = {}
     merged_items = []
     seen_codes = set()
+    seen_slugs = set()
 
     # Служебные папки, которые НЕ выгружаются на витрину сайта
     EXCLUDED_FOLDERS = {
@@ -462,8 +501,11 @@ def main():
                 unique_code = f"{raw_code}-{suffix}"
             seen_codes.add(unique_code)
 
+        part_slug = make_part_slug(article, name, unique_code, seen_slugs)
+
         item = {
             "code": unique_code,
+            "slug": part_slug,
             **({"code_1c": raw_code} if unique_code != raw_code else {}),
             "article": article,
             "title": name,
@@ -529,6 +571,7 @@ def main():
         if not it.get("has_price") or it.get("price") is None or it.get("price") <= 0:
             continue
         c = xml_esc(it["code"])
+        u_slug = xml_esc(it.get("slug") or it["code"])
         t = xml_esc(it["title"])
         art = xml_esc(it["article"] or it["code"])
         b = xml_esc(it["brand"] or "Мир Моторов")
@@ -551,7 +594,7 @@ def main():
         descr = xml_esc(" ".join(descr_parts))
 
         offers_xml.append(f"""      <offer id="{c}" available="true">
-        <url>https://mirmotorov24.ru/parts/{c}</url>
+        <url>https://mirmotorov24.ru/parts/{u_slug}</url>
         <price>{p}</price>
         <currencyId>RUB</currencyId>
         <categoryId>{cat_id}</categoryId>

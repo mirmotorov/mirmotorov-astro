@@ -240,14 +240,14 @@ def main():
             _, _, cat, brand, model = route.split('/')
             all_models.append((cat, brand, model, route))
 
-    # Load parts & build normalized article -> code map
+    # Load parts & build normalized article -> slug (fallback code) map
     parts_path = os.path.join(project_root, 'src', 'data', 'catalog', 'parts_and_accessories.json')
     parts = json.load(open(parts_path, encoding='utf-8'))
     art_to_code = {}
     for p in parts:
         a = re.sub(r'[^a-z0-9]', '', (p.get('article') or '').lower())
         if len(a) >= 4:
-            art_to_code[a] = p['code']
+            art_to_code[a] = p.get('slug') or p['code']
 
     # Fetch Tilda sitemaps
     ctx = ssl.create_default_context()

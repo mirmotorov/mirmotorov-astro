@@ -39,7 +39,7 @@ export const GET: APIRoute = async () => {
   });
 
   const partsIndex = (partsData as any[]).map((it) => {
-    const targetUrl = u(`/parts/${encodeURIComponent(it.code || '')}`);
+    const targetUrl = u(`/parts/${encodeURIComponent(it.slug || it.code || '')}`);
     const isPart = it.section === 'Запчасти';
     const catName = isPart ? `Запчасти ${it.brand || ''}`.trim() : (it.section || 'Аксессуары');
 

@@ -28,6 +28,7 @@ const sortedBrands = Object.entries(brandCounts)
 // Подготавливаем компактный индекс для клиентской фильтрации и поиска
 const clientPartsIndex = allParts.map((item: any) => ({
   c: item.code || '',
+  s: item.slug || item.code || '',
   a: item.article || '',
   t: item.title || '',
   b: item.brand || 'Другие',
@@ -1112,7 +1113,7 @@ const seoDescr = 'Оригинальные запчасти для квадро�
           quantity: 1,
           maxQuantity: stockLimit,
           article: part.a,
-          url: part.c ? `/parts/${part.c}` : '/parts',
+          url: (part.s || part.c) ? `/parts/${part.s || part.c}` : '/parts',
           photo: (part.ph && part.ph.length > 0) ? part.ph[0] : null
         });
       }
@@ -1186,7 +1187,7 @@ const seoDescr = 'Оригинальные запчасти для квадро�
       html += `
         <div class="part-row">
           <div class="cell-article">
-            <a href="/parts/${it.c}" class="oem-code" title="Перейти к детали: ${it.a || it.c}">
+            <a href="/parts/${it.s || it.c}" class="oem-code" title="Перейти к детали: ${it.a || it.c}">
               ${it.a || '—'}
             </a>
             <span class="code-1c">Код: ${it.c}</span>
@@ -1197,7 +1198,7 @@ const seoDescr = 'Оригинальные запчасти для квадро�
           </div>
 
           <div class="cell-title">
-            <a href="/parts/${it.c}" class="part-title-link" title="Перейти к детали">
+            <a href="/parts/${it.s || it.c}" class="part-title-link" title="Перейти к детали">
               ${it.t}
             </a>
             ${it.ph && it.ph.length > 0 ? `

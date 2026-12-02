@@ -445,7 +445,7 @@ const seoDescr = `${subcategory.title} для раздела ${category.title} �
           quantity: 1,
           maxQuantity: stockLimit,
           article: item.article,
-          url: `/parts/${item.code}`,
+          url: `/parts/${item.slug || item.code}`,
           photo: (item.photos && item.photos.length > 0) ? item.photos[0] : null
         });
       }
@@ -488,7 +488,7 @@ const seoDescr = `${subcategory.title} для раздела ${category.title} �
       const hasPrice = it.price !== null && it.price > 0;
       const formattedPrice = hasPrice ? Number(it.price).toLocaleString('ru-RU') + ' ₽' : '';
       const encoded = encodeURIComponent(JSON.stringify(it));
-      const productUrl = `/parts/${encodeURIComponent(it.code)}`;
+      const productUrl = `/parts/${encodeURIComponent(it.slug || it.code)}`;
 
       html += `
         <div class="sub-card">

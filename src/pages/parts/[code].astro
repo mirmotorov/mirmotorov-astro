@@ -6,19 +6,21 @@ import maxIcon from '../../assets/images/icon/max.jpg';
 import partsData from '../../data/catalog/parts_and_accessories.json';
 
 export function getStaticPaths() {
-  const allCatalog = partsData.filter((item: any) => item.code);
+  const allCatalog = partsData.filter((item: any) => item.slug || item.code);
   return allCatalog.map((part: any) => ({
-    params: { code: String(part.code).trim() },
+    params: { code: String(part.slug || part.code).trim() },
     props: { part },
   }));
 }
 
 const codeParam = Astro.params.code;
-const part = Astro.props.part || partsData.find((item: any) => String(item.code).trim() === String(codeParam).trim());
+const part = Astro.props.part || partsData.find((item: any) => String(item.slug || item.code).trim() === String(codeParam).trim());
 
 if (!part) {
   return Astro.redirect('/parts');
 }
+
+const partSlug = String(part.slug || part.code).trim();
 
 // SEO данные
 const cleanTitle = part.title || 'Запчасть для мототехники';
@@ -49,7 +51,7 @@ const schemaProduct = {
   },
   offers: {
     '@type': 'Offer',
-    url: `${siteOrigin}/parts/${part.code}`,
+    url: `${siteOrigin}/parts/${partSlug}`,
     priceCurrency: 'RUB',
     price: hasPrice ? part.price : undefined,
     priceValidUntil: '2027-12-31',
@@ -69,7 +71,7 @@ const schemaBreadcrumbs = {
     { '@type': 'ListItem', position: 1, name: 'Главная', item: `${siteOrigin}/` },
     { '@type': 'ListItem', position: 2, name: 'Каталог', item: `${siteOrigin}/catalog` },
     { '@type': 'ListItem', position: 3, name: part.section === 'Запчасти' ? 'Запчасти' : 'Аксессуары', item: `${siteOrigin}${part.section === 'Запчасти' ? '/parts' : '/accessories'}` },
-    { '@type': 'ListItem', position: 4, name: cleanTitle, item: `${siteOrigin}/parts/${part.code}` },
+    { '@type': 'ListItem', position: 4, name: cleanTitle, item: `${siteOrigin}/parts/${partSlug}` },
   ],
 };
 ---
@@ -965,7 +967,7 @@ const schemaBreadcrumbs = {
             quantity: 1,
             maxQuantity: stockLimit,
             article: part.article,
-            url: `/parts/${part.code}`,
+            url: `/parts/${part.slug || part.code}`,
             photo: (part.photos && part.photos.length > 0) ? part.photos[0] : null
           });
         }

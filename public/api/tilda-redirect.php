@@ -15,8 +15,16 @@ $map = file_exists($mapFile) ? @json_decode(@file_get_contents($mapFile), true) 
 $target = '';
 
 if (is_array($map)) {
-    // 1. Точное совпадение URL карточки товара с Тильды -> конкретная запчасть /parts/[code]
-    if (isset($map['tp_exact'][$path])) {
+    // 0. Старые ссылки вида /parts/<1C-код> -> 301 на новый ЧПУ /parts/<артикул>
+    if ($target === '' && strpos($path, '/parts/') === 0 && isset($map['old_codes'])) {
+        $partSeg = substr($path, 7);
+        if ($partSeg !== '' && strpos($partSeg, '/') === false && isset($map['old_codes'][$partSeg])) {
+            $target = '/parts/' . $map['old_codes'][$partSeg];
+        }
+    }
+
+    // 1. Точное совпадение URL карточки товара с Тильды -> конкретная запчасть /parts/[slug]
+    if ($target === '' && isset($map['tp_exact'][$path])) {
         $target = $map['tp_exact'][$path];
     }
 

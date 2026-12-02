@@ -12,6 +12,7 @@ const clientAccIndex = accessoriesItems.map((item: any) => {
   const cls = classifyAccessoryItem(item);
   return {
     c: item.code || '',
+    s: item.slug || item.code || '',
     a: item.article || '',
     t: item.title || '',
     g: cls.catTitle,
@@ -828,7 +829,7 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
           quantity: 1,
           maxQuantity: stockLimit,
           article: item.a,
-          url: item.c ? `/parts/${item.c}` : '/catalog-aksessuary',
+          url: (item.s || item.c) ? `/parts/${item.s || item.c}` : '/catalog-aksessuary',
           photo: null
         });
       }
@@ -889,7 +890,7 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
       const formattedPrice = hasPrice ? Number(it.p).toLocaleString('ru-RU') + ' ₽' : '';
       const encoded = encodeURIComponent(JSON.stringify(it));
 
-      const productUrl = `/parts/${encodeURIComponent(it.c)}`;
+      const productUrl = `/parts/${encodeURIComponent(it.s || it.c)}`;
 
       html += `
         <div class="acc-card">
