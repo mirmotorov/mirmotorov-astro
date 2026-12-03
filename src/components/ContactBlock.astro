@@ -80,32 +80,49 @@ import { u } from '../utils/urls.ts';
 
       <!-- КОЛОНКА 2: ФОРМА -->
       <div class="contact__form-wrap">
-        <form class="form" onsubmit="event.preventDefault(); const n=this.querySelector('#cbn')?.value||'не указано'; const p=this.querySelector('#cbp')?.value||'не указан'; const t=this.querySelector('#cbt')?.value||'—'; alert('Заявка принята! Спасибо, '+n+'!\n\nВаш телефон: '+p+'\nВопрос: '+t+'\n\nМы свяжемся с вами в течение 15 минут в рабочее время.'); this.reset();">
+        <form id="contactBlockForm" class="form" novalidate>
           <h3 class="form__title">Отправить заявку</h3>
           <p class="form__sub">Оставьте контакты — менеджер перезвонит в течение 15 минут и проконсультирует по любому вопросу.</p>
 
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
+
           <label class="form__label">
             <span>Как к вам обращаться?*</span>
-            <input id="cbn" type="text" placeholder="Иванов Иван" required />
+            <input id="cbn" name="fio" type="text" placeholder="Иванов Иван" required />
           </label>
           <label class="form__label">
             <span>Телефон для связи*</span>
-            <input id="cbp" type="tel" placeholder="+7 (___) ___-__-__" required />
+            <input id="cbp" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required />
           </label>
           <label class="form__label">
             <span>Ваш вопрос (что интересует?)</span>
-            <textarea id="cbt" rows="3" placeholder="Например: Pathcross 525L есть в наличии? Какая цена с доставкой?"></textarea>
+            <textarea id="cbt" name="comment" rows="3" placeholder="Например: Pathcross 525L есть в наличии? Какая цена с доставкой?"></textarea>
           </label>
 
           <button class="form__submit" type="submit">
             Отправить заявку
           </button>
+          <div id="cbSuccess" class="form__status form__status--ok" style="display:none;">
+            ✓ Заявка отправлена! Менеджер свяжется с вами в течение 15 минут.
+          </div>
+          <div id="cbError" class="form__status form__status--err" style="display:none;"></div>
           <p class="form__note">Нажимая кнопку, вы соглашаетесь с <a href={u("/policy")} target="_blank">политикой конфиденциальности</a> и обработкой персональных данных.</p>
         </form>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { bindBookingForm } from '../utils/booking-client.ts';
+  bindBookingForm({
+    formSelector: '#contactBlockForm',
+    successSelector: '#cbSuccess',
+    errorSelector: '#cbError',
+    productTitle: 'Заявка с контактной формы сайта',
+    commentPrefix: 'Обратная связь',
+  });
+</script>
 
 <style>
   .contact {
@@ -314,6 +331,27 @@ import { u } from '../utils/urls.ts';
     background: #b91c1c;
     transform: translateY(-1px);
     box-shadow: 0 10px 24px rgba(200, 30, 30, 0.25);
+  }
+  .form__submit:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .form__status {
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .form__status--ok {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  .form__status--err {
+    background: #fee2e2;
+    color: #b91c1c;
   }
   .form__note {
     margin: -0.2rem 0 0;

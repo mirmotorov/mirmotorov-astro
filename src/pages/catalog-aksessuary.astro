@@ -181,7 +181,8 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
         </a>
       </div>
 
-      <form id="accModalForm" class="acc-modal-form">
+      <form id="accModalForm" class="acc-modal-form" novalidate>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
         <input type="hidden" id="accModalHiddenPart" name="part_info" value="" />
         <input type="text" name="name" required placeholder="Ваше имя" class="acc-modal-input" />
         <input type="tel" name="phone" required placeholder="Телефон для связи" class="acc-modal-input" />
@@ -189,6 +190,7 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
         <div id="accModalSuccess" class="acc-modal-success" style="display:none;">
           ✅ Спасибо! Мы скоро свяжемся с вами.
         </div>
+        <div id="accModalError" class="acc-modal-error" style="display:none;"></div>
       </form>
     </div>
   </div>
@@ -775,6 +777,15 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
     font-weight: 600;
     text-align: center;
   }
+  .acc-modal-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 0.75rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
 </style>
 
 <script is:inline define:vars={{ clientAccIndex }}>
@@ -954,6 +965,7 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
 
   function openModal(item) {
     if (!modal) return;
+    if (modalForm) modalForm.reset();
     if (modalTitle) modalTitle.textContent = item.t;
     if (modalMeta) modalMeta.textContent = `Код: ${item.c} | ${item.a ? 'Артикул: ' + item.a : 'Раздел: ' + item.g}`;
     if (modalHiddenPart) modalHiddenPart.value = `${item.t} (Код: ${item.c}, Арт: ${item.a || '-'})`;
@@ -964,7 +976,8 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
     }
 
     if (modalSuccess) modalSuccess.style.display = 'none';
-    if (modalForm) modalForm.reset();
+    const errEl = document.getElementById('accModalError');
+    if (errEl) errEl.style.display = 'none';
     modal.style.display = 'flex';
   }
 
@@ -979,13 +992,7 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
     });
   }
 
-  if (modalForm) {
-    modalForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      if (modalSuccess) modalSuccess.style.display = 'block';
-      setTimeout(closeModal, 2500);
-    });
-  }
+  // Обработчик отправки #accModalForm подключён через общий модуль booking-client.ts ниже
 
   function renderPagination(totalPages) {
     if (!pagesNumbersEl) return;
@@ -1113,4 +1120,21 @@ const seoDescr = 'Каталог аксессуаров для квадроци�
 
   render();
 })();
+</script>
+
+<script>
+  import { bindBookingForm } from '../utils/booking-client.ts';
+  bindBookingForm({
+    formSelector: '#accModalForm',
+    successSelector: '#accModalSuccess',
+    errorSelector: '#accModalError',
+    productTitle: 'Запрос стоимости аксессуара',
+    commentPrefix: 'Запрос из каталога аксессуаров',
+    onSuccess: () => {
+      setTimeout(() => {
+        const m = document.getElementById('accRequestModal');
+        if (m) m.style.display = 'none';
+      }, 2500);
+    },
+  });
 </script>

@@ -194,7 +194,8 @@ const seoDescr = 'Оригинальные запчасти для квадро�
           </a>
         </div>
         <div class="modal-or">или оставьте номер телефона, мы перезвоним:</div>
-        <form id="modalCallbackForm" class="modal-form">
+        <form id="modalCallbackForm" class="modal-form" novalidate>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
           <input type="hidden" id="modalFormPart" name="part_info" value="" />
           <div class="form-row">
             <input type="text" name="name" required placeholder="Ваше имя" class="modal-input" />
@@ -204,6 +205,7 @@ const seoDescr = 'Оригинальные запчасти для квадро�
           <div id="modalSuccessMsg" class="modal-success" style="display:none;">
             ✓ Запрос отправлен! Мы свяжемся с вами в течение 10 минут.
           </div>
+          <div id="modalErrorMsg" class="modal-error" style="display:none;"></div>
         </form>
       </div>
     </div>
@@ -996,6 +998,15 @@ const seoDescr = 'Оригинальные запчасти для квадро�
     font-weight: 600;
     text-align: center;
   }
+  .modal-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 0.8rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
 
   /* Responsive */
   @media (max-width: 992px) {
@@ -1299,6 +1310,7 @@ const seoDescr = 'Оригинальные запчасти для квадро�
 
   function openModal(item) {
     if (!modal) return;
+    if (modalForm) modalForm.reset();
     if (modalTitle) modalTitle.textContent = item.t;
     if (modalMeta) modalMeta.textContent = `Артикул: ${item.a || 'нет'} | Код: ${item.c} | Бренд: ${item.b}`;
     if (modalFormPart) modalFormPart.value = `${item.t} (Арт: ${item.a || '-'}, Код: ${item.c}, Бренд: ${item.b})`;
@@ -1310,7 +1322,8 @@ const seoDescr = 'Оригинальные запчасти для квадро�
     }
 
     if (modalSuccess) modalSuccess.style.display = 'none';
-    if (modalForm) modalForm.reset();
+    const errEl = document.getElementById('modalErrorMsg');
+    if (errEl) errEl.style.display = 'none';
     modal.style.display = 'flex';
   }
 
@@ -1358,20 +1371,7 @@ const seoDescr = 'Оригинальные запчасти для квадро�
     });
   }
 
-  if (modalForm) {
-    modalForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      const formData = new FormData(modalForm);
-      const payload = {
-        name: formData.get('name'),
-        phone: formData.get('phone'),
-        part: formData.get('part_info')
-      };
-      console.log('Запрос отправлен:', payload);
-      if (modalSuccess) modalSuccess.style.display = 'block';
-      setTimeout(closeModal, 2500);
-    });
-  }
+  // Обработчик отправки #modalCallbackForm подключён через общий модуль booking-client.ts ниже
 
   function renderPagination(totalPages) {
     if (!pagesListEl) return;
@@ -1550,4 +1550,21 @@ const seoDescr = 'Оригинальные запчасти для квадро�
   // Первый рендер
   render();
 })();
+</script>
+
+<script>
+  import { bindBookingForm } from '../utils/booking-client.ts';
+  bindBookingForm({
+    formSelector: '#modalCallbackForm',
+    successSelector: '#modalSuccessMsg',
+    errorSelector: '#modalErrorMsg',
+    productTitle: 'Запрос цены запчасти',
+    commentPrefix: 'Запрос из каталога запчастей',
+    onSuccess: () => {
+      setTimeout(() => {
+        const m = document.getElementById('requestModal');
+        if (m) m.style.display = 'none';
+      }, 2500);
+    },
+  });
 </script>
