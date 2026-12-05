@@ -648,5 +648,15 @@ def main():
     print(f"🛍️ YML для Яндекса: public/yandex-market.xml ({len(offers_xml)} товаров с ценой)")
     print(f"📊 CSV для Excel:  {out_csv_path}")
 
+    # Локальные XML-прайсы для Drom и Авито (не затрагивают файлы сайта)
+    try:
+        from export_marketplaces import export_drom_xml, export_avito_xml
+        drom_stats = export_drom_xml(merged_items, base_dir)
+        print(f"🚗 XML для Drom:   {drom_stats['out_path']} ({drom_stats['total']} товаров, {drom_stats['size_kb']} КБ)")
+        avito_stats = export_avito_xml(merged_items, base_dir, ost_path=ost_path)
+        print(f"🅰️ XML для Авито:  {avito_stats['out_path']} ({avito_stats['total']} товаров, {avito_stats['size_kb']} КБ)")
+    except Exception as e:
+        print(f"⚠️ Ошибка генерации XML для площадок: {e}")
+
 if __name__ == "__main__":
     main()
